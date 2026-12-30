@@ -214,12 +214,19 @@ function formatDateIsrael(iso) {
 // free tier does not provide the current 2026/27 season for this competition.
 const THESPORTSDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123';
 
-function mapTheSportsDbFixture(ev) {
+const TSDB_LEAGUES = {
+  4644: { key: 'ligat', name: 'ליגת העל', type: 'ליגה' },
+  4335: { key: 'laliga', name: 'לה ליגה', type: 'ליגה' },
+  4480: { key: 'ucl', name: 'ליגת האלופות', type: 'אלופות' }
+};
+
+function mapTheSportsDbFixture(ev, leagueId) {
+  const league = TSDB_LEAGUES[leagueId] || TSDB_LEAGUES[Number(ev.idLeague)] || {};
   const homeEn = ev.strHomeTeam || '';
   const awayEn = ev.strAwayTeam || '';
-  const statusText = (ev.strStatus || '').toLowerCase();
+  const statusText = (ev.strStatus || '').toLowerCase().trim();
   const isFinished = ['ft', 'aet', 'pen', 'match finished', 'finished'].includes(statusText);
-  const isLive = ['1h', 'ht', '2h', 'et', 'live', 'in progress'].includes(statusText);
+  const isLive = ['1h', 'ht', '2h', 'et', 'live', 'in progress', 'half time'].includes(statusText);
   const date = ev.dateEventLocal || ev.dateEvent || '';
   const localTime = (ev.strTimeLocal || ev.strTime || '').slice(0, 5);
   let day = '';
@@ -233,14 +240,15 @@ function mapTheSportsDbFixture(ev) {
   const homeScore = ev.intHomeScore === null || ev.intHomeScore === undefined || ev.intHomeScore === '' ? null : Number(ev.intHomeScore);
   const awayScore = ev.intAwayScore === null || ev.intAwayScore === undefined || ev.intAwayScore === '' ? null : Number(ev.intAwayScore);
   const hasScore = homeScore !== null && awayScore !== null;
+  const favorite = isFavoriteTeam(homeEn) || isFavoriteTeam(awayEn);
   return {
-    id: `fx-tsdb-${ev.idEvent}`,
-    fixtureId: ev.idEvent,
-    leagueId: 383,
-    leagueKey: 'ligat',
-    comp: 'ליגת העל',
-    compType: 'ליגה',
-    round: ev.intRound ? `מחזור ${ev.intRound}` : '',
+    id: `fx-tsdb-${ev.idEvent || `${leagueId}-${date}-${homeEn}-${awayEn}`}`,
+    fixtureId: ev.idEvent || null,
+    leagueId: Number(leagueId),
+    leagueKey: league.key || 'other',
+    comp: league.name || ev.strLeague || '',
+    compType: league.type || 'ליגה',
+    round: ev.intRound ? `מחזור ${ev.intRound}` : (ev.strRound || ''),
     home: toHebrewTeam(homeEn),
     away: toHebrewTeam(awayEn),
     homeScore: homeScore ?? 0,
@@ -256,7 +264,8 @@ function mapTheSportsDbFixture(ev) {
     time: localTime,
     isLive,
     isFinished,
-    isFavorite: isFavoriteTeam(homeEn) || isFavoriteTeam(awayEn),
+    isFavorite: favorite,
+    team: homeEn.toLowerCase().includes('real madrid') || awayEn.toLowerCase().includes('real madrid') ? 'rm' : (homeEn.toLowerCase().includes('maccabi netanya') || awayEn.toLowerCase().includes('maccabi netanya') ? 'mn' : ''),
     events: []
   };
 }
@@ -301,10 +310,6 @@ function mapFixture(f) {
 
 export default async function handler(req, res) {
   const apiKey = process.env.API_FOOTBALL_KEY;
-  if (!apiKey) {
-    return res.status(200).json({ configured: false, message: 'Missing API_FOOTBALL_KEY' });
-  }
-
   const season = process.env.SEASON || '2026';
   const type = req.query.type || 'live';
   const headers = { 'x-apisports-key': apiKey };
@@ -314,6 +319,7 @@ export default async function handler(req, res) {
 
   try {
     if (type === 'live') {
+      if (!apiKey) return res.status(200).json({ configured: false, message: 'Missing API_FOOTBALL_KEY' });
       const r = await fetch(`${API_BASE}/fixtures?live=all&timezone=Asia/Jerusalem`, { headers });
       if (!r.ok) throw new Error(`API-Football HTTP ${r.status}`);
       const json = await r.json();
@@ -335,65 +341,33 @@ export default async function handler(req, res) {
     if (type === 'fixtures') {
       const leagueParam = req.query.league || 'all';
       const mode = req.query.mode === 'results' ? 'results' : 'upcoming';
-      const leaguesToFetch = leagueParam === 'all'
-        ? [383, 140, 2]
-        : [LEAGUE_IDS[leagueParam] || 140];
+      const leagueIds = leagueParam === 'all'
+        ? [4644, 4335, 4480]
+        : ({ ligat: [4644], laliga: [4335], ucl: [4480] }[leagueParam] || [4335]);
 
-      // Fetch every page separately for each competition. Keep league-level
-      // diagnostics so a failed API request cannot silently look like a
-      // successful list containing only the two hard-coded favorite teams.
-      async function fetchAllLeagueFixtures(lid) {
-        if (lid === 383) {
-          const url = `${THESPORTSDB_BASE}/eventsseason.php?id=4644&s=${season}-${Number(season) + 1}`;
-          const r = await fetch(url);
-          const j = await r.json().catch(() => ({}));
-          if (!r.ok || !Array.isArray(j.events)) {
-            throw new Error(`TheSportsDB Israeli Premier League: ${JSON.stringify(j.message || `HTTP ${r.status}; events missing`)}`);
-          }
-          return { lid, fixtures: j.events.map(mapTheSportsDbFixture), pages: 1 };
+      const fetched = await Promise.allSettled(leagueIds.map(async lid => {
+        const url = `${THESPORTSDB_BASE}/eventsseason.php?id=${lid}&s=${season}-${Number(season) + 1}`;
+        const response = await fetch(url);
+        const json = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(json.events)) {
+          throw new Error(`TheSportsDB league ${lid}: ${JSON.stringify(json.message || `HTTP ${response.status}; events missing`)}`);
         }
-        const base = `${API_BASE}/fixtures?league=${lid}&season=${season}&timezone=Asia/Jerusalem`;
-        const firstResponse = await fetch(`${base}&page=1`, { headers });
-        const firstJson = await firstResponse.json().catch(() => ({}));
-        if (!firstResponse.ok || (firstJson.errors && Object.keys(firstJson.errors).length)) {
-          throw new Error(`League ${lid}: ${JSON.stringify(firstJson.errors || firstJson.message || `HTTP ${firstResponse.status}`)}`);
-        }
-        const all = [...(firstJson.response || [])];
-        const totalPages = Math.max(1, Number(firstJson.paging?.total || 1));
-
-        for (let start = 2; start <= totalPages; start += 5) {
-          const pages = [];
-          for (let page = start; page < Math.min(start + 5, totalPages + 1); page++) pages.push(page);
-          const batch = await Promise.all(pages.map(async page => {
-            const r = await fetch(`${base}&page=${page}`, { headers });
-            const j = await r.json().catch(() => ({}));
-            if (!r.ok || (j.errors && Object.keys(j.errors).length)) {
-              throw new Error(`League ${lid}, page ${page}: ${JSON.stringify(j.errors || j.message || `HTTP ${r.status}`)}`);
-            }
-            return j.response || [];
-          }));
-          all.push(...batch.flat());
-        }
-        return { lid, fixtures: all, pages: totalPages };
-      }
-
-      const fetched = await Promise.allSettled(leaguesToFetch.map(fetchAllLeagueFixtures));
-      const diagnostics = fetched.map((result, index) => ({
-        leagueId: leaguesToFetch[index],
-        ok: result.status === 'fulfilled',
-        count: result.status === 'fulfilled' ? result.value.fixtures.length : 0,
-        pages: result.status === 'fulfilled' ? result.value.pages : 0,
-        error: result.status === 'rejected' ? String(result.reason?.message || result.reason) : null
+        return { lid, fixtures: json.events.map(ev => mapTheSportsDbFixture(ev, lid)) };
       }));
 
-      const rawFixtures = fetched.flatMap(x => x.status === 'fulfilled' ? x.value.fixtures : []);
-      const finishedStatuses = new Set(['FT', 'AET', 'PEN']);
-      const fixtures = rawFixtures
+      const diagnostics = fetched.map((result, index) => ({
+        leagueId: leagueIds[index],
+        ok: result.status === 'fulfilled',
+        count: result.status === 'fulfilled' ? result.value.fixtures.length : 0,
+        pages: 1,
+        error: result.status === 'rejected' ? String(result.reason?.message || result.reason) : null
+      }));
+      const allFixtures = fetched.flatMap(x => x.status === 'fulfilled' ? x.value.fixtures : []);
+      const today = new Date().toISOString().slice(0, 10);
+      const fixtures = allFixtures
         .filter(f => mode === 'results'
-          ? finishedStatuses.has(f.fixture?.status?.short)
-          : !finishedStatuses.has(f.fixture?.status?.short)
-            && !['CANC', 'ABD', 'AWD', 'WO'].includes(f.fixture?.status?.short))
-        .map(mapFixture)
+          ? (f.isFinished || (!f.isLive && f.dateISO && f.dateISO.slice(0, 10) < today))
+          : (!f.isFinished && (f.isLive || !f.dateISO || f.dateISO.slice(0, 10) >= today)))
         .sort((a, b) => {
           const da = new Date(a.dateISO).getTime() || 0;
           const db = new Date(b.dateISO).getTime() || 0;
@@ -411,6 +385,10 @@ export default async function handler(req, res) {
         diagnostics,
         warning: hasFailures ? 'Some leagues could not be loaded. Check diagnostics.' : null
       });
+    }
+
+    if (!apiKey) {
+      return res.status(200).json({ configured: false, message: 'Missing API_FOOTBALL_KEY' });
     }
 
     if (type === 'standings') {

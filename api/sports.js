@@ -1,5 +1,6 @@
 // Vercel Serverless Function: Secure proxy to API-Football (api-sports.io)
 // Matches STRICTLY Real Madrid and Maccabi Netanya by verified team name.
+// Includes real-time events extraction: Goals, Yellow Cards, Red Cards, Penalties.
 
 const API_BASE = 'https://v3.football.api-sports.io';
 
@@ -10,6 +11,37 @@ function isTargetTeam(name = '') {
 
 function isRealMadrid(name = '') {
   return name.toLowerCase().includes('real madrid');
+}
+
+function normalizeEvents(rawEvents = [], fixtureId = '') {
+  return rawEvents
+    .map((ev, idx) => {
+      const t = (ev.type || '').toLowerCase();
+      const d = (ev.detail || '').toLowerCase();
+      let kind = null;
+      if (t === 'goal') {
+        if (d.includes('missed penalty')) kind = 'penalty_miss';
+        else if (d.includes('penalty')) kind = 'penalty_goal';
+        else kind = 'goal';
+      } else if (t === 'card') {
+        if (d.includes('red')) kind = 'red';
+        else if (d.includes('yellow')) kind = 'yellow';
+      }
+      if (!kind) return null;
+      const elapsed = ev.time?.elapsed ?? 0;
+      const extra = ev.time?.extra ? `+${ev.time.extra}` : '';
+      return {
+        id: `${fixtureId}-${idx}-${kind}-${elapsed}`,
+        kind,
+        minute: `${elapsed}${extra}'`,
+        elapsed,
+        team: ev.team?.name || '',
+        player: ev.player?.name || '',
+        assist: ev.assist?.name || '',
+        detail: ev.detail || ''
+      };
+    })
+    .filter(Boolean);
 }
 
 export default async function handler(req, res) {
@@ -76,6 +108,7 @@ export default async function handler(req, res) {
           minuteNum: match.fixture.status.elapsed ?? 0,
           period: match.fixture.status.long || 'Live',
           venue: match.fixture.venue?.name || '',
+          events: normalizeEvents(match.events || [], match.fixture.id),
           isLive: true
         } : null
       });

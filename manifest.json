@@ -1,0 +1,19 @@
+{
+  "name": "MANSORY MATCHDAY | ריאל מדריד ומכבי נתניה",
+  "short_name": "MANSORY",
+  "description": "חדשות בלעדיות, משחקים חיים, טבלאות והרכבים של ריאל מדריד ומכבי נתניה",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "he",
+  "background_color": "#050709",
+  "theme_color": "#00d4ff",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

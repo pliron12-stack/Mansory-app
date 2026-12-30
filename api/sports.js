@@ -330,6 +330,38 @@ export default async function handler(req, res) {
       return res.status(200).json({ configured: true, updatedAt: nowTime, league: leagueParam, table });
     }
 
+    if (type === 'stats') {
+      const leagueParam = req.query.league || 'laliga';
+      const lid = LEAGUE_IDS[leagueParam] || 140;
+      const [scorersRes, assistsRes] = await Promise.allSettled([
+        fetch(`${API_BASE}/players/topscorers?league=${lid}&season=${season}`, { headers }).then(r => r.ok ? r.json() : { response: [] }),
+        fetch(`${API_BASE}/players/topassists?league=${lid}&season=${season}`, { headers }).then(r => r.ok ? r.json() : { response: [] })
+      ]);
+
+      const mapPlayerStat = (arr, field) => (arr || []).slice(0, 12).map((item, idx) => {
+        const p = item.player || {};
+        const st = item.statistics?.[0] || {};
+        const teamName = st.team?.name || '';
+        return {
+          rank: idx + 1,
+          name: p.name || '',
+          photo: p.photo || '',
+          team: toHebrewTeam(teamName),
+          highlight: isFavoriteTeam(teamName),
+          played: st.games?.appearences ?? 0,
+          goals: st.goals?.total ?? 0,
+          assists: st.goals?.assists ?? 0,
+          value: field === 'goals' ? (st.goals?.total ?? 0) : (st.goals?.assists ?? 0)
+        };
+      });
+
+      const scorers = scorersRes.status === 'fulfilled' ? mapPlayerStat(scorersRes.value.response, 'goals') : [];
+      const assists = assistsRes.status === 'fulfilled' ? mapPlayerStat(assistsRes.value.response, 'assists') : [];
+
+      res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1200');
+      return res.status(200).json({ configured: true, updatedAt: nowTime, league: leagueParam, scorers, assists });
+    }
+
     return res.status(400).json({ error: 'Unsupported type parameter' });
   } catch (err) {
     return res.status(502).json({ error: 'Failed to fetch sports data', details: err.message });

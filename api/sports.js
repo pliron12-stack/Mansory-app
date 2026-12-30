@@ -1,11 +1,24 @@
-// Vercel Serverless Function: Secure proxy to API-Football (api-sports.io)
-// Matches STRICTLY Real Madrid and Maccabi Netanya by verified team name.
-// Translates team names, stadiums, periods & events into clean Hebrew!
+// Vercel Serverless Function: Live proxy to API-Football (api-sports.io)
+// Covers ALL matches, standings & events for:
+//   - Israeli Premier League (ליגת העל): league ID 383
+//   - La Liga (לה ליגה): league ID 140
+//   - UEFA Champions League (ליגת האלופות): league ID 2
 
 const API_BASE = 'https://v3.football.api-sports.io';
+const LEAGUE_IDS = { ligat: 383, laliga: 140, ucl: 2 };
+const LEAGUE_HE = {
+  383: 'ליגת העל',
+  140: 'לה ליגה',
+  2: 'ליגת האלופות'
+};
+const LEAGUE_KEY_BY_ID = {
+  383: 'ligat',
+  140: 'laliga',
+  2: 'ucl'
+};
 
 const TEAM_HE = {
-  // Israeli Premier League (ליגת העל) & Cup
+  // Israeli Premier League & Cup
   'maccabi netanya': 'מכבי נתניה',
   'netanya': 'מכבי נתניה',
   'hapoel haifa': 'הפועל חיפה',
@@ -13,7 +26,7 @@ const TEAM_HE = {
   'maccabi tel aviv': 'מכבי תל אביב',
   'hapoel tel aviv': 'הפועל תל אביב',
   'hapoel beer sheva': 'הפועל באר שבע',
-  'hapoel be\'er sheva': 'הפועל באר שבע',
+  "hapoel be'er sheva": 'הפועל באר שבע',
   'beitar jerusalem': 'בית״ר ירושלים',
   'bnei sakhnin': 'בני סכנין',
   'maccabi petah tikva': 'מכבי פתח תקווה',
@@ -24,13 +37,13 @@ const TEAM_HE = {
   'hapoel kiryat shmona': 'עירוני קריית שמונה',
   'ironi tiberias': 'עירוני טבריה',
   'hapoel kfar saba': 'הפועל כפר סבא',
-  'ashdod': 'מ.ס. אשדוד',
   'fc ashdod': 'מ.ס. אשדוד',
+  'ashdod': 'מ.ס. אשדוד',
   'hapoel hadera': 'הפועל חדרה',
   'maccabi bnei raina': 'מכבי בני ריינה',
   'bnei yehuda': 'בני יהודה',
 
-  // La Liga (לה ליגה)
+  // La Liga
   'real madrid': 'ריאל מדריד',
   'barcelona': 'ברצלונה',
   'atletico madrid': 'אתלטיקו מדריד',
@@ -59,24 +72,41 @@ const TEAM_HE = {
   'las palmas': 'לאס פאלמאס',
   'leganes': 'לגאנס',
   'valladolid': 'ויאדוליד',
-  'europa': 'קלוב אספורטיו אירופה',
   'ce europa': 'קלוב אספורטיו אירופה',
+  'europa': 'קלוב אספורטיו אירופה',
 
   // Champions League / Europe
   'arsenal': 'ארסנל',
-  'lask': 'ל.א.ס.ק. לינץ',
   'lask linz': 'ל.א.ס.ק. לינץ',
+  'lask': 'ל.א.ס.ק. לינץ',
   'shakhtar donetsk': 'שחטאר דונצק',
   'bayern munich': 'באיירן מינכן',
   'liverpool': 'ליברפול',
   'manchester city': 'מנצ׳סטר סיטי',
   'manchester united': 'מנצ׳סטר יונייטד',
   'chelsea': 'צ׳לסי',
+  'tottenham': 'טוטנהאם',
   'paris saint germain': 'פריז סן ז׳רמן',
+  'psg': 'פריז סן ז׳רמן',
   'juventus': 'יובנטוס',
   'inter': 'אינטר',
   'ac milan': 'מילאן',
-  'borussia dortmund': 'בורוסיה דורטמונד'
+  'napoli': 'נאפולי',
+  'atalanta': 'אטאלנטה',
+  'as roma': 'רומא',
+  'roma': 'רומא',
+  'borussia dortmund': 'בורוסיה דורטמונד',
+  'bayer leverkusen': 'באייר לברקוזן',
+  'rb leipzig': 'ר.ב. לייפציג',
+  'benfica': 'בנפיקה',
+  'porto': 'פורטו',
+  'sporting cp': 'ספורטינג ליסבון',
+  'ajax': 'אייאקס',
+  'psv eindhoven': 'פ.ס.וו איינדהובן',
+  'feyenoord': 'פיינורד',
+  'monaco': 'מונאקו',
+  'celtic': 'סלטיק',
+  'aston villa': 'אסטון וילה'
 };
 
 const VENUE_HE = {
@@ -86,10 +116,13 @@ const VENUE_HE = {
   'bloomfield stadium': 'אצטדיון בלומפילד, ת״א',
   'teddy stadium': 'אצטדיון טדי, ירושלים',
   'turner stadium': 'אצטדיון טרנר, ב״ש',
-  'santiago bernabeu': 'אצטדיון סנטיאגו ברנבאו, מדריד',
-  'estadio santiago bernabeu': 'אצטדיון סנטיאגו ברנבאו, מדריד',
-  'estadio santiago bernabéu': 'אצטדיון סנטיאגו ברנבאו, מדריד',
-  'stamford bridge': 'אצטדיון סטמפורד ברידג׳, לונדון',
+  'rehovot stadium': 'אצטדיון רחובות',
+  'santiago bernabeu': 'סנטיאגו ברנבאו, מדריד',
+  'estadio santiago bernabeu': 'סנטיאגו ברנבאו, מדריד',
+  'estadio santiago bernabéu': 'סנטיאגו ברנבאו, מדריד',
+  'camp nou': 'קאמפ נואו, ברצלונה',
+  'metropolitano': 'מטרופוליטנו, מדריד',
+  'stamford bridge': 'סטמפורד ברידג׳, לונדון',
   'emirates stadium': 'אצטדיון האמירויות, לונדון'
 };
 
@@ -99,8 +132,10 @@ const PERIOD_HE = {
   'Halftime': 'מחצית',
   'Extra Time': 'הארכה',
   'Break Time': 'הפסקה',
-  'Penalty In Progress': 'דו-קרב פנדלים',
+  'Penalty In Progress': 'פנדלים',
   'Match Finished': 'הסתיים',
+  'Not Started': 'טרם התחיל',
+  'Time to be defined': 'שעה תקבע בהמשך',
   'Live': 'שידור חי'
 };
 
@@ -119,20 +154,16 @@ function toHebrewVenue(name = '') {
   for (const [en, he] of Object.entries(VENUE_HE)) {
     if (key.includes(en)) return he;
   }
-  return name;
+  return name || '';
 }
 
 function toHebrewPeriod(status = '') {
   return PERIOD_HE[status] || status || 'שידור חי';
 }
 
-function isTargetTeam(name = '') {
+function isFavoriteTeam(name = '') {
   const n = name.toLowerCase();
   return n.includes('real madrid') || n.includes('maccabi netanya') || n === 'netanya';
-}
-
-function isRealMadrid(name = '') {
-  return name.toLowerCase().includes('real madrid');
 }
 
 function normalizeEvents(rawEvents = [], fixtureId = '') {
@@ -166,78 +197,140 @@ function normalizeEvents(rawEvents = [], fixtureId = '') {
     .filter(Boolean);
 }
 
+function formatDateIsrael(iso) {
+  try {
+    const dt = new Date(iso);
+    const date = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric' }).format(dt);
+    const day = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long' }).format(dt).replace('יום ', '');
+    const time = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit' }).format(dt);
+    return { date, day, time };
+  } catch (e) {
+    return { date: '', day: '', time: '' };
+  }
+}
+
+function mapFixture(f) {
+  const lid = f.league?.id;
+  const leagueKey = LEAGUE_KEY_BY_ID[lid] || 'other';
+  const homeEn = f.teams?.home?.name || '';
+  const awayEn = f.teams?.away?.name || '';
+  const fav = isFavoriteTeam(homeEn) || isFavoriteTeam(awayEn);
+  const statusShort = f.fixture?.status?.short || '';
+  const isLive = ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE'].includes(statusShort);
+  const isFinished = ['FT', 'AET', 'PEN'].includes(statusShort);
+  const dt = formatDateIsrael(f.fixture?.date);
+  return {
+    id: `fx-${f.fixture.id}`,
+    fixtureId: f.fixture.id,
+    leagueId: lid,
+    leagueKey,
+    comp: LEAGUE_HE[lid] || f.league?.name || '',
+    round: f.league?.round || '',
+    home: toHebrewTeam(homeEn),
+    away: toHebrewTeam(awayEn),
+    homeScore: f.goals?.home ?? 0,
+    awayScore: f.goals?.away ?? 0,
+    score: (isLive || isFinished) ? `${f.goals?.home ?? 0} : ${f.goals?.away ?? 0}` : '',
+    minute: `${f.fixture?.status?.elapsed ?? 0}'`,
+    minuteNum: f.fixture?.status?.elapsed ?? 0,
+    period: toHebrewPeriod(f.fixture?.status?.long || ''),
+    venue: toHebrewVenue(f.fixture?.venue?.name || ''),
+    dateISO: f.fixture?.date || '',
+    date: dt.date,
+    day: dt.day,
+    time: dt.time,
+    isLive,
+    isFinished,
+    isFavorite: fav,
+    events: isLive || isFinished ? normalizeEvents(f.events || [], f.fixture.id) : []
+  };
+}
+
 export default async function handler(req, res) {
   const apiKey = process.env.API_FOOTBALL_KEY;
   if (!apiKey) {
-    return res.status(200).json({
-      configured: false,
-      message: 'Missing API_FOOTBALL_KEY in environment variables.'
-    });
+    return res.status(200).json({ configured: false, message: 'Missing API_FOOTBALL_KEY' });
   }
 
   const season = process.env.SEASON || '2026';
   const type = req.query.type || 'live';
   const headers = { 'x-apisports-key': apiKey };
+  const nowTime = new Intl.DateTimeFormat('he-IL', {
+    timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit'
+  }).format(new Date());
 
   try {
-    let endpoint = '';
     if (type === 'live') {
-      endpoint = `/fixtures?live=all&timezone=Asia/Jerusalem`;
-    } else if (type === 'fixtures') {
-      const teamId = req.query.team === 'mn'
-        ? (process.env.MACCABI_NETANYA_ID || '')
-        : (process.env.REAL_MADRID_ID || '541');
-      if (!teamId) {
-        return res.status(200).json({ configured: true, data: [] });
-      }
-      endpoint = `/fixtures?team=${teamId}&season=${season}&next=10&timezone=Asia/Jerusalem`;
-    } else if (type === 'standings') {
-      const leagueId = req.query.league === 'ligat' ? '383' : '140';
-      endpoint = `/standings?league=${leagueId}&season=${season}`;
-    } else {
-      return res.status(400).json({ error: 'Unsupported type parameter' });
-    }
-
-    const response = await fetch(`${API_BASE}${endpoint}`, { headers });
-    if (!response.ok) {
-      throw new Error(`API-Football HTTP ${response.status}`);
-    }
-    const data = await response.json();
-
-    if (type === 'live') {
-      const fixtures = data.response || [];
-      const match = fixtures.find(f =>
-        isTargetTeam(f.teams?.home?.name) || isTargetTeam(f.teams?.away?.name)
-      );
-      const nowTime = new Intl.DateTimeFormat('he-IL', {
-        timeZone: 'Asia/Jerusalem',
-        hour: '2-digit',
-        minute: '2-digit'
-      }).format(new Date());
+      const r = await fetch(`${API_BASE}/fixtures?live=all&timezone=Asia/Jerusalem`, { headers });
+      if (!r.ok) throw new Error(`API-Football HTTP ${r.status}`);
+      const json = await r.json();
+      const targetIds = new Set([383, 140, 2]);
+      const matches = (json.response || [])
+        .filter(f => targetIds.has(f.league?.id) || isFavoriteTeam(f.teams?.home?.name) || isFavoriteTeam(f.teams?.away?.name))
+        .map(mapFixture)
+        .sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite));
 
       res.setHeader('Cache-Control', 's-maxage=45, stale-while-revalidate=90');
       return res.status(200).json({
         configured: true,
         updatedAt: nowTime,
-        liveMatch: match ? {
-          id: `live-${match.fixture.id}`,
-          team: isRealMadrid(match.teams.home.name) || isRealMadrid(match.teams.away.name) ? 'rm' : 'mn',
-          home: toHebrewTeam(match.teams.home.name),
-          away: toHebrewTeam(match.teams.away.name),
-          homeScore: match.goals.home ?? 0,
-          awayScore: match.goals.away ?? 0,
-          minute: `${match.fixture.status.elapsed ?? 0}'`,
-          minuteNum: match.fixture.status.elapsed ?? 0,
-          period: toHebrewPeriod(match.fixture.status.long || 'Live'),
-          venue: toHebrewVenue(match.fixture.venue?.name || ''),
-          events: normalizeEvents(match.events || [], match.fixture.id),
-          isLive: true
-        } : null
+        liveMatches: matches,
+        liveMatch: matches[0] || null
       });
     }
 
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    return res.status(200).json({ configured: true, data: data.response || [] });
+    if (type === 'fixtures') {
+      const leagueParam = req.query.league || 'all';
+      const mode = req.query.mode === 'results' ? 'last' : 'next';
+      const leaguesToFetch = leagueParam === 'all'
+        ? [383, 140, 2]
+        : [LEAGUE_IDS[leagueParam] || 140];
+
+      const fetched = await Promise.allSettled(
+        leaguesToFetch.map(lid =>
+          fetch(`${API_BASE}/fixtures?league=${lid}&season=${season}&${mode}=10&timezone=Asia/Jerusalem`, { headers })
+            .then(r => r.ok ? r.json() : { response: [] })
+        )
+      );
+      const fixtures = fetched
+        .flatMap(x => x.status === 'fulfilled' ? (x.value.response || []) : [])
+        .map(mapFixture)
+        .sort((a, b) => {
+          const da = new Date(a.dateISO).getTime() || 0;
+          const db = new Date(b.dateISO).getTime() || 0;
+          return mode === 'last' ? db - da : da - db;
+        });
+
+      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+      return res.status(200).json({ configured: true, updatedAt: nowTime, fixtures });
+    }
+
+    if (type === 'standings') {
+      const leagueParam = req.query.league || 'laliga';
+      const lid = LEAGUE_IDS[leagueParam] || 140;
+      const r = await fetch(`${API_BASE}/standings?league=${lid}&season=${season}`, { headers });
+      if (!r.ok) throw new Error(`API-Football HTTP ${r.status}`);
+      const json = await r.json();
+      const rawTable = json.response?.[0]?.league?.standings?.[0] || [];
+      const table = rawTable.map(row => ({
+        pos: row.rank,
+        name: toHebrewTeam(row.team?.name || ''),
+        mp: row.all?.played ?? 0,
+        w: row.all?.win ?? 0,
+        d: row.all?.draw ?? 0,
+        l: row.all?.lose ?? 0,
+        gf: row.all?.goals?.for ?? 0,
+        ga: row.all?.goals?.against ?? 0,
+        gd: row.goalsDiff ?? 0,
+        pts: row.points ?? 0,
+        highlight: isFavoriteTeam(row.team?.name || '')
+      }));
+
+      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+      return res.status(200).json({ configured: true, updatedAt: nowTime, league: leagueParam, table });
+    }
+
+    return res.status(400).json({ error: 'Unsupported type parameter' });
   } catch (err) {
     return res.status(502).json({ error: 'Failed to fetch sports data', details: err.message });
   }

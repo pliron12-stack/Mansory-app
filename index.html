@@ -854,7 +854,44 @@
       { pos: 14, name: 'עירוני טבריה', mp: 16, w: 4, d: 6, l: 6, gf: 17, ga: 23, gd: -6, pts: 9 }
     ];
 
-    const UCL_TABLE = [];
+    const UCL_TABLE = [
+      { pos: 1, name: 'ריאל מדריד', mp: 6, w: 6, d: 0, l: 0, gf: 22, ga: 10, gd: 12, pts: 18, highlight: true },
+      { pos: 2, name: 'ברצלונה', mp: 6, w: 5, d: 0, l: 1, gf: 20, ga: 8, gd: 12, pts: 15 },
+      { pos: 3, name: 'פריז סן-ז׳רמן', mp: 6, w: 4, d: 2, l: 0, gf: 23, ga: 8, gd: 15, pts: 14 },
+      { pos: 4, name: 'קומו 1907', mp: 6, w: 4, d: 1, l: 1, gf: 20, ga: 6, gd: 14, pts: 13 },
+      { pos: 5, name: 'ריאל בטיס', mp: 6, w: 4, d: 1, l: 1, gf: 10, ga: 6, gd: 4, pts: 13 },
+      { pos: 6, name: 'בורוסיה דורטמונד', mp: 6, w: 4, d: 1, l: 1, gf: 10, ga: 7, gd: 3, pts: 13 },
+      { pos: 7, name: 'ליברפול', mp: 6, w: 4, d: 0, l: 2, gf: 18, ga: 12, gd: 6, pts: 12 },
+      { pos: 8, name: 'ספורטינג ליסבון', mp: 6, w: 3, d: 2, l: 1, gf: 10, ga: 6, gd: 4, pts: 11 },
+      { pos: 9, name: 'ארסנל', mp: 6, w: 3, d: 2, l: 1, gf: 11, ga: 8, gd: 3, pts: 11 },
+      { pos: 10, name: 'אסטון וילה', mp: 6, w: 3, d: 1, l: 2, gf: 13, ga: 8, gd: 5, pts: 10 },
+      { pos: 11, name: 'מנצ׳סטר סיטי', mp: 6, w: 3, d: 1, l: 2, gf: 15, ga: 11, gd: 4, pts: 10 },
+      { pos: 12, name: 'גלאטסראיי', mp: 6, w: 3, d: 1, l: 2, gf: 12, ga: 12, gd: 0, pts: 10 },
+      { pos: 13, name: 'אינטר מילאנו', mp: 6, w: 3, d: 0, l: 3, gf: 11, ga: 8, gd: 3, pts: 9 },
+      { pos: 14, name: 'פורטו', mp: 6, w: 3, d: 0, l: 3, gf: 9, ga: 8, gd: 1, pts: 9 },
+      { pos: 15, name: 'קלאב ברוז׳', mp: 6, w: 3, d: 0, l: 3, gf: 12, ga: 12, gd: 0, pts: 9 },
+      { pos: 16, name: 'ויאריאל', mp: 6, w: 3, d: 0, l: 3, gf: 13, ga: 16, gd: -3, pts: 9 },
+      { pos: 17, name: 'פנרבחצ׳ה', mp: 6, w: 2, d: 3, l: 1, gf: 9, ga: 13, gd: -4, pts: 9 },
+      { pos: 18, name: 'באיירן מינכן', mp: 6, w: 2, d: 2, l: 2, gf: 16, ga: 12, gd: 4, pts: 8 },
+      { pos: 19, name: 'אתלטיקו מדריד', mp: 6, w: 2, d: 2, l: 2, gf: 7, ga: 6, gd: 1, pts: 8 },
+      { pos: 20, name: 'מנצ׳סטר יונייטד', mp: 6, w: 2, d: 2, l: 2, gf: 11, ga: 11, gd: 0, pts: 8 },
+      { pos: 21, name: 'שחטאר דונצק', mp: 6, w: 2, d: 1, l: 3, gf: 7, ga: 5, gd: 2, pts: 7 },
+      { pos: 22, name: 'ל.א.ס.ק. לינץ', mp: 6, w: 2, d: 1, l: 3, gf: 12, ga: 12, gd: 0, pts: 7 },
+      { pos: 23, name: 'שטוטגרט', mp: 6, w: 2, d: 1, l: 3, gf: 7, ga: 7, gd: 0, pts: 7 },
+      { pos: 24, name: 'ויקינג', mp: 6, w: 2, d: 1, l: 3, gf: 12, ga: 14, gd: -2, pts: 7 },
+      { pos: 25, name: 'נאפולי', mp: 6, w: 2, d: 1, l: 3, gf: 10, ga: 14, gd: -4, pts: 7 },
+      { pos: 26, name: 'ר.ב. לייפציג', mp: 6, w: 2, d: 1, l: 3, gf: 9, ga: 13, gd: -4, pts: 7 },
+      { pos: 27, name: 'ליל', mp: 6, w: 2, d: 1, l: 3, gf: 7, ga: 11, gd: -4, pts: 7 },
+      { pos: 28, name: 'בודה/גלימט', mp: 6, w: 2, d: 1, l: 3, gf: 5, ga: 13, gd: -8, pts: 7 },
+      { pos: 29, name: 'רומא', mp: 6, w: 1, d: 3, l: 2, gf: 12, ga: 10, gd: 2, pts: 6 },
+      { pos: 30, name: 'לאנס', mp: 6, w: 2, d: 0, l: 4, gf: 9, ga: 19, gd: -10, pts: 6 },
+      { pos: 31, name: 'פ.ס.וו. איינדהובן', mp: 6, w: 1, d: 2, l: 3, gf: 5, ga: 10, gd: -5, pts: 5 },
+      { pos: 32, name: 'סלביה פראג', mp: 6, w: 1, d: 1, l: 4, gf: 10, ga: 13, gd: -3, pts: 4 },
+      { pos: 33, name: 'א.א.ק. אתונה', mp: 6, w: 1, d: 1, l: 4, gf: 8, ga: 15, gd: -7, pts: 4 },
+      { pos: 34, name: 'פיינורד', mp: 6, w: 1, d: 0, l: 5, gf: 6, ga: 15, gd: -9, pts: 3 },
+      { pos: 35, name: 'סבאך', mp: 6, w: 1, d: 0, l: 5, gf: 7, ga: 18, gd: -11, pts: 3 },
+      { pos: 36, name: 'סלובן ברטיסלאבה', mp: 6, w: 0, d: 0, l: 6, gf: 1, ga: 22, gd: -21, pts: 0 }
+    ];
     const LIVE_STANDINGS_CACHE = { ligat: null, laliga: null, ucl: null };
     const LIVE_STATS_CACHE = { ligat: null, laliga: null, ucl: null };
     const LIVE_LEAGUE_FX_CACHE = { ligat: null, laliga: null, ucl: null };
@@ -869,7 +906,9 @@
       ligat: [
         { rank: 1, name: 'מתאוס דאבו', team: 'מכבי נתניה', played: 15, goals: 8, assists: 0, highlight: true }
       ],
-      ucl: []
+      ucl: [
+        { rank: 1, name: 'קיליאן אמבפה', team: 'ריאל מדריד', played: 6, goals: 8, assists: 0, highlight: true }
+      ]
     };
     let LIVE_MATCHES = [LIVE_MATCH];
     let LIVE_FIXTURES_CACHE = { upcoming: null, results: null };
@@ -1274,8 +1313,9 @@
       const fallbackSrc = state.fixtureMode === 'upcoming' ? UPCOMING_FIXTURES : RECENT_RESULTS;
       const source = (Array.isArray(liveSrc) && liveSrc.length > 0) ? liveSrc : fallbackSrc;
       const filtered = source.filter(f => {
+        const fKey = f.leagueKey || (f.compType === 'אלופות' ? 'ucl' : f.team === 'mn' ? 'ligat' : 'laliga');
         if (state.teamScope === 'fav' && !(f.isFavorite || f.team === 'rm' || f.team === 'mn')) return false;
-        if ((state.teamScope === 'ligat' || state.teamScope === 'laliga' || state.teamScope === 'ucl') && f.leagueKey && f.leagueKey !== state.teamScope) return false;
+        if ((state.teamScope === 'ligat' || state.teamScope === 'laliga' || state.teamScope === 'ucl') && fKey !== state.teamScope) return false;
         if (state.fixtureComp !== 'all' && f.compType && f.compType !== state.fixtureComp) return false;
         return true;
       });
@@ -1369,6 +1409,10 @@
         ucl: 'ליגת האלופות — UEFA (2026/27)'
       };
       document.getElementById('table-title').textContent = titles[lg] || titles.laliga;
+      document.querySelectorAll('.league-toggle-btn').forEach(btn => {
+        const active = btn.dataset.league === lg;
+        btn.className = `league-toggle-btn px-3 sm:px-4 py-1.5 text-xs font-bold rounded-md transition ${active ? 'bg-mansory text-obsidian' : 'text-slate-300 hover:text-white'}`;
+      });
 
       const favRow = data.find(r => r.highlight);
       document.getElementById('table-highlight-badge').textContent = favRow

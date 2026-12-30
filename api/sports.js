@@ -1,8 +1,130 @@
 // Vercel Serverless Function: Secure proxy to API-Football (api-sports.io)
 // Matches STRICTLY Real Madrid and Maccabi Netanya by verified team name.
-// Includes real-time events extraction: Goals, Yellow Cards, Red Cards, Penalties.
+// Translates team names, stadiums, periods & events into clean Hebrew!
 
 const API_BASE = 'https://v3.football.api-sports.io';
+
+const TEAM_HE = {
+  // Israeli Premier League (ליגת העל) & Cup
+  'maccabi netanya': 'מכבי נתניה',
+  'netanya': 'מכבי נתניה',
+  'hapoel haifa': 'הפועל חיפה',
+  'maccabi haifa': 'מכבי חיפה',
+  'maccabi tel aviv': 'מכבי תל אביב',
+  'hapoel tel aviv': 'הפועל תל אביב',
+  'hapoel beer sheva': 'הפועל באר שבע',
+  'hapoel be\'er sheva': 'הפועל באר שבע',
+  'beitar jerusalem': 'בית״ר ירושלים',
+  'bnei sakhnin': 'בני סכנין',
+  'maccabi petah tikva': 'מכבי פתח תקווה',
+  'hapoel petah tikva': 'הפועל פתח תקווה',
+  'hapoel jerusalem': 'הפועל ירושלים',
+  'hapoel ramat gan': 'הפועל רמת גן',
+  'ironi kiryat shmona': 'עירוני קריית שמונה',
+  'hapoel kiryat shmona': 'עירוני קריית שמונה',
+  'ironi tiberias': 'עירוני טבריה',
+  'hapoel kfar saba': 'הפועל כפר סבא',
+  'ashdod': 'מ.ס. אשדוד',
+  'fc ashdod': 'מ.ס. אשדוד',
+  'hapoel hadera': 'הפועל חדרה',
+  'maccabi bnei raina': 'מכבי בני ריינה',
+  'bnei yehuda': 'בני יהודה',
+
+  // La Liga (לה ליגה)
+  'real madrid': 'ריאל מדריד',
+  'barcelona': 'ברצלונה',
+  'atletico madrid': 'אתלטיקו מדריד',
+  'real betis': 'ריאל בטיס',
+  'sevilla': 'סביליה',
+  'athletic club': 'אתלטיק בילבאו',
+  'athletic bilbao': 'אתלטיק בילבאו',
+  'villarreal': 'ויאריאל',
+  'real sociedad': 'ריאל סוסיאדד',
+  'alaves': 'דפורטיבו אלאבס',
+  'deportivo alaves': 'דפורטיבו אלאבס',
+  'espanyol': 'אספניול',
+  'rayo vallecano': 'ראיו ואייקאנו',
+  'racing santander': 'ראסינג סנטנדר',
+  'deportivo la coruna': 'דפורטיבו לה קורוניה',
+  'deportivo': 'דפורטיבו לה קורוניה',
+  'osasuna': 'אוססונה',
+  'valencia': 'ולנסיה',
+  'getafe': 'חטאפה',
+  'celta vigo': 'סלטה ויגו',
+  'levante': 'לבאנטה',
+  'elche': 'אלצ׳ה',
+  'malaga': 'מלאגה',
+  'girona': 'ג׳ירונה',
+  'mallorca': 'מיורקה',
+  'las palmas': 'לאס פאלמאס',
+  'leganes': 'לגאנס',
+  'valladolid': 'ויאדוליד',
+  'europa': 'קלוב אספורטיו אירופה',
+  'ce europa': 'קלוב אספורטיו אירופה',
+
+  // Champions League / Europe
+  'arsenal': 'ארסנל',
+  'lask': 'ל.א.ס.ק. לינץ',
+  'lask linz': 'ל.א.ס.ק. לינץ',
+  'shakhtar donetsk': 'שחטאר דונצק',
+  'bayern munich': 'באיירן מינכן',
+  'liverpool': 'ליברפול',
+  'manchester city': 'מנצ׳סטר סיטי',
+  'manchester united': 'מנצ׳סטר יונייטד',
+  'chelsea': 'צ׳לסי',
+  'paris saint germain': 'פריז סן ז׳רמן',
+  'juventus': 'יובנטוס',
+  'inter': 'אינטר',
+  'ac milan': 'מילאן',
+  'borussia dortmund': 'בורוסיה דורטמונד'
+};
+
+const VENUE_HE = {
+  'sammy ofer stadium': 'אצטדיון סמי עופר, חיפה',
+  'miriam stadium': 'אצטדיון מרים, נתניה',
+  'netanya stadium': 'אצטדיון נתניה',
+  'bloomfield stadium': 'אצטדיון בלומפילד, ת״א',
+  'teddy stadium': 'אצטדיון טדי, ירושלים',
+  'turner stadium': 'אצטדיון טרנר, ב״ש',
+  'santiago bernabeu': 'אצטדיון סנטיאגו ברנבאו, מדריד',
+  'estadio santiago bernabeu': 'אצטדיון סנטיאגו ברנבאו, מדריד',
+  'estadio santiago bernabéu': 'אצטדיון סנטיאגו ברנבאו, מדריד',
+  'stamford bridge': 'אצטדיון סטמפורד ברידג׳, לונדון',
+  'emirates stadium': 'אצטדיון האמירויות, לונדון'
+};
+
+const PERIOD_HE = {
+  'First Half': 'מחצית ראשונה',
+  'Second Half': 'מחצית שנייה',
+  'Halftime': 'מחצית',
+  'Extra Time': 'הארכה',
+  'Break Time': 'הפסקה',
+  'Penalty In Progress': 'דו-קרב פנדלים',
+  'Match Finished': 'הסתיים',
+  'Live': 'שידור חי'
+};
+
+function toHebrewTeam(name = '') {
+  const key = name.toLowerCase().trim();
+  if (TEAM_HE[key]) return TEAM_HE[key];
+  for (const [en, he] of Object.entries(TEAM_HE)) {
+    if (key.includes(en)) return he;
+  }
+  return name;
+}
+
+function toHebrewVenue(name = '') {
+  const key = name.toLowerCase().trim();
+  if (VENUE_HE[key]) return VENUE_HE[key];
+  for (const [en, he] of Object.entries(VENUE_HE)) {
+    if (key.includes(en)) return he;
+  }
+  return name;
+}
+
+function toHebrewPeriod(status = '') {
+  return PERIOD_HE[status] || status || 'שידור חי';
+}
 
 function isTargetTeam(name = '') {
   const n = name.toLowerCase();
@@ -35,7 +157,7 @@ function normalizeEvents(rawEvents = [], fixtureId = '') {
         kind,
         minute: `${elapsed}${extra}'`,
         elapsed,
-        team: ev.team?.name || '',
+        team: toHebrewTeam(ev.team?.name || ''),
         player: ev.player?.name || '',
         assist: ev.assist?.name || '',
         detail: ev.detail || ''
@@ -100,14 +222,14 @@ export default async function handler(req, res) {
         liveMatch: match ? {
           id: `live-${match.fixture.id}`,
           team: isRealMadrid(match.teams.home.name) || isRealMadrid(match.teams.away.name) ? 'rm' : 'mn',
-          home: match.teams.home.name,
-          away: match.teams.away.name,
+          home: toHebrewTeam(match.teams.home.name),
+          away: toHebrewTeam(match.teams.away.name),
           homeScore: match.goals.home ?? 0,
           awayScore: match.goals.away ?? 0,
           minute: `${match.fixture.status.elapsed ?? 0}'`,
           minuteNum: match.fixture.status.elapsed ?? 0,
-          period: match.fixture.status.long || 'Live',
-          venue: match.fixture.venue?.name || '',
+          period: toHebrewPeriod(match.fixture.status.long || 'Live'),
+          venue: toHebrewVenue(match.fixture.venue?.name || ''),
           events: normalizeEvents(match.events || [], match.fixture.id),
           isLive: true
         } : null

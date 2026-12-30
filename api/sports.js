@@ -209,6 +209,58 @@ function formatDateIsrael(iso) {
   }
 }
 
+
+// TheSportsDB free endpoint for the Israeli Premier League. API-Football's
+// free tier does not provide the current 2026/27 season for this competition.
+const THESPORTSDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123';
+
+function mapTheSportsDbFixture(ev) {
+  const homeEn = ev.strHomeTeam || '';
+  const awayEn = ev.strAwayTeam || '';
+  const statusText = (ev.strStatus || '').toLowerCase();
+  const isFinished = ['ft', 'aet', 'pen', 'match finished', 'finished'].includes(statusText);
+  const isLive = ['1h', 'ht', '2h', 'et', 'live', 'in progress'].includes(statusText);
+  const date = ev.dateEventLocal || ev.dateEvent || '';
+  const localTime = (ev.strTimeLocal || ev.strTime || '').slice(0, 5);
+  let day = '';
+  let dateFormatted = '';
+  if (date) {
+    const d = new Date(`${date}T12:00:00Z`);
+    day = new Intl.DateTimeFormat('he-IL', { timeZone: 'UTC', weekday: 'long' }).format(d).replace('יום ', '');
+    const [y, m, dd] = date.split('-');
+    dateFormatted = `${dd}.${m}.${y}`;
+  }
+  const homeScore = ev.intHomeScore === null || ev.intHomeScore === undefined || ev.intHomeScore === '' ? null : Number(ev.intHomeScore);
+  const awayScore = ev.intAwayScore === null || ev.intAwayScore === undefined || ev.intAwayScore === '' ? null : Number(ev.intAwayScore);
+  const hasScore = homeScore !== null && awayScore !== null;
+  return {
+    id: `fx-tsdb-${ev.idEvent}`,
+    fixtureId: ev.idEvent,
+    leagueId: 383,
+    leagueKey: 'ligat',
+    comp: 'ליגת העל',
+    compType: 'ליגה',
+    round: ev.intRound ? `מחזור ${ev.intRound}` : '',
+    home: toHebrewTeam(homeEn),
+    away: toHebrewTeam(awayEn),
+    homeScore: homeScore ?? 0,
+    awayScore: awayScore ?? 0,
+    score: (isLive || isFinished) && hasScore ? `${homeScore} : ${awayScore}` : '',
+    minute: '',
+    minuteNum: 0,
+    period: isFinished ? 'הסתיים' : isLive ? 'שידור חי' : 'טרם התחיל',
+    venue: toHebrewVenue(ev.strVenue || ''),
+    dateISO: ev.strTimestamp || (date ? `${date}T${localTime || '00:00'}:00` : ''),
+    date: dateFormatted,
+    day,
+    time: localTime,
+    isLive,
+    isFinished,
+    isFavorite: isFavoriteTeam(homeEn) || isFavoriteTeam(awayEn),
+    events: []
+  };
+}
+
 function mapFixture(f) {
   const lid = f.league?.id;
   const leagueKey = LEAGUE_KEY_BY_ID[lid] || 'other';
@@ -291,6 +343,15 @@ export default async function handler(req, res) {
       // diagnostics so a failed API request cannot silently look like a
       // successful list containing only the two hard-coded favorite teams.
       async function fetchAllLeagueFixtures(lid) {
+        if (lid === 383) {
+          const url = `${THESPORTSDB_BASE}/eventsseason.php?id=4644&s=${season}-${Number(season) + 1}`;
+          const r = await fetch(url);
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || !Array.isArray(j.events)) {
+            throw new Error(`TheSportsDB Israeli Premier League: ${JSON.stringify(j.message || `HTTP ${r.status}; events missing`)}`);
+          }
+          return { lid, fixtures: j.events.map(mapTheSportsDbFixture), pages: 1 };
+        }
         const base = `${API_BASE}/fixtures?league=${lid}&season=${season}&timezone=Asia/Jerusalem`;
         const firstResponse = await fetch(`${base}&page=1`, { headers });
         const firstJson = await firstResponse.json().catch(() => ({}));

@@ -1992,6 +1992,7 @@
           b.className = `fixture-mode-btn px-3 py-1.5 text-xs font-bold rounded-md transition ${active ? 'bg-mansory text-obsidian' : 'text-slate-300 hover:text-white'}`;
         });
         renderFixtures();
+        fetchLiveFixtures('all', state.fixtureMode);
         lucide.createIcons();
       });
     });
@@ -2222,7 +2223,7 @@
 
     async function fetchLiveFixtures(league, mode) {
       try {
-        const r = await fetch(`/api/sports?type=fixtures&league=${league || 'all'}&mode=${mode || 'upcoming'}`);
+        const r = await fetch(`/api/sports?type=fixtures&league=all&mode=${mode || 'upcoming'}`);
         if (!r.ok) return;
         const j = await r.json();
         if (j.configured && Array.isArray(j.fixtures) && j.fixtures.length > 0) {

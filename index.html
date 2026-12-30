@@ -166,6 +166,75 @@
 </head>
 <body class="antialiased selection:bg-mansory selection:text-obsidian">
 
+  <!-- Dramatic Live Event Alert Banner (Goals / Yellow / Red / Penalty) -->
+  <div id="live-alert-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden w-[94vw] max-w-md rounded-2xl border-2 bg-[#080f16]/95 backdrop-blur-xl shadow-2xl p-4 transition-all duration-300">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="live-alert-icon" class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 bg-white/10">⚽</div>
+        <div>
+          <div id="live-alert-type" class="text-xs font-black tracking-wider uppercase text-mansory">גול!</div>
+          <div id="live-alert-title" class="text-sm sm:text-base font-extrabold text-white leading-snug"></div>
+          <div id="live-alert-sub" class="text-xs text-slate-300 mt-0.5"></div>
+        </div>
+      </div>
+      <button onclick="document.getElementById('live-alert-banner').classList.add('hidden')" class="text-slate-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts Settings Modal -->
+  <div id="alerts-modal" class="fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="mansory-card rounded-2xl w-full max-w-md p-5 border-mansory/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-5 h-5 text-mansory"></i>
+          <span>התראות משחק חי</span>
+        </h3>
+        <button id="close-alerts-modal" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        בחר אילו אירועים יקפיצו התראה קולית, רטט ובאנר בזמן משחקים של ריאל מדריד ומכבי נתניה.
+      </p>
+      <div class="space-y-2 text-sm">
+        <label class="flex items-center justify-between bg-obsidian/80 border border-white/10 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <span class="font-bold text-white">⚽ גולים</span>
+          <input type="checkbox" id="pref-goal" class="w-4 h-4 accent-[#00d4ff]" checked />
+        </label>
+        <label class="flex items-center justify-between bg-obsidian/80 border border-white/10 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <span class="font-bold text-amber-300">🟨 כרטיס צהוב</span>
+          <input type="checkbox" id="pref-yellow" class="w-4 h-4 accent-[#00d4ff]" checked />
+        </label>
+        <label class="flex items-center justify-between bg-obsidian/80 border border-white/10 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <span class="font-bold text-red-400">🟥 כרטיס אדום</span>
+          <input type="checkbox" id="pref-red" class="w-4 h-4 accent-[#00d4ff]" checked />
+        </label>
+        <label class="flex items-center justify-between bg-obsidian/80 border border-white/10 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <span class="font-bold text-mansory">🎯 פנדל (גול / החמצה)</span>
+          <input type="checkbox" id="pref-penalty" class="w-4 h-4 accent-[#00d4ff]" checked />
+        </label>
+        <label class="flex items-center justify-between bg-obsidian/80 border border-white/10 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <span class="font-bold text-slate-200">🔊 צליל + רטט</span>
+          <input type="checkbox" id="pref-sound" class="w-4 h-4 accent-[#00d4ff]" checked />
+        </label>
+      </div>
+      <button id="enable-browser-notif-btn" class="w-full py-2.5 rounded-xl bg-mansory text-obsidian font-extrabold text-xs hover:bg-mansoryGlow transition glow-cyan">
+        הפעל התראות מערכת בטלפון / דפדפן
+      </button>
+      <div class="pt-3 border-t border-white/10">
+        <div class="text-[11px] text-slate-400 mb-2 font-semibold">בדיקת התראה מיידית:</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="testLiveAlert('goal')" class="py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25">⚽ גול</button>
+          <button onclick="testLiveAlert('yellow')" class="py-1.5 px-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25">🟨 צהוב</button>
+          <button onclick="testLiveAlert('red')" class="py-1.5 px-2 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-bold hover:bg-red-500/25">🟥 אדום</button>
+          <button onclick="testLiveAlert('penalty_goal')" class="py-1.5 px-2 rounded-lg bg-mansory/15 border border-mansory/45 text-mansory text-xs font-bold hover:bg-mansory/25">🎯 פנדל</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 bg-[#0b151e] border border-mansory text-white text-sm font-medium rounded-lg shadow-2xl flex items-center gap-2.5 max-w-[92vw]">
     <i data-lucide="info" class="w-4 h-4 text-mansory shrink-0"></i>
@@ -198,6 +267,11 @@
           <button data-scope="rm" class="team-scope-btn text-xs px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">ריאל מדריד</button>
           <button data-scope="mn" class="team-scope-btn text-xs px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">מכבי נתניה</button>
         </div>
+        <button id="alerts-btn" title="הגדרות התראות חיות" class="relative inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-[#0e1721] border border-mansory/35 text-mansory hover:bg-mansory/15 transition">
+          <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">התראות</span>
+          <span id="alerts-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
         <button id="refresh-btn" title="רענן תצוגת נתונים" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-[#0e1721] border border-mansory/35 text-mansory hover:bg-mansory/15 transition">
           <i data-lucide="refresh-cw" id="refresh-icon" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">רענן</span>
@@ -1416,9 +1490,29 @@
               </div>
             </div>
             <div class="bg-obsidian/80 border border-white/10 rounded-xl p-3.5 text-xs text-slate-200 leading-relaxed">
-              <div class="font-bold text-red-300 mb-1">סטטוס נוכחי (20:06 שעון ישראל)</div>
-              ${m.liveNote}
+              <div class="font-bold text-red-300 mb-1">סטטוס נוכחי (${m.updatedAt || '20:06'} שעון ישראל)</div>
+              ${m.liveNote || 'המשחק פעיל — אירועים חיים יופיעו כאן מיד כשהם קורים.'}
             </div>
+            ${Array.isArray(m.events) && m.events.length > 0 ? `
+              <div class="space-y-2 pt-1">
+                <div class="text-[11px] font-bold text-mansory uppercase tracking-wider">אירועי המשחק (גולים, כרטיסים ופנדלים)</div>
+                ${m.events.slice().reverse().map(ev => {
+                  const icon = ev.kind === 'goal' ? '⚽' : ev.kind === 'penalty_goal' ? '🎯⚽' : ev.kind === 'penalty_miss' ? '🎯❌' : ev.kind === 'red' ? '🟥' : '🟨';
+                  const color = ev.kind === 'goal' ? 'border-emerald-500/40 bg-emerald-500/10' : ev.kind === 'red' ? 'border-red-500/40 bg-red-500/10' : ev.kind === 'yellow' ? 'border-amber-500/40 bg-amber-500/10' : 'border-mansory/40 bg-mansory/10';
+                  return `<div class="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${color}">
+                    <div class="flex items-center gap-2">
+                      <span class="text-base">${icon}</span>
+                      <div>
+                        <span class="font-bold text-white">${ev.player || ev.detail}</span>
+                        <span class="text-slate-400 mr-1">(${ev.team})</span>
+                        ${ev.assist ? `<div class="text-[10px] text-slate-400">בישול: ${ev.assist}</div>` : ''}
+                      </div>
+                    </div>
+                    <span class="font-num font-bold text-mansory shrink-0">${ev.minute}</span>
+                  </div>`;
+                }).join('')}
+              </div>
+            ` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               ${m.liveLinks.map(l => `
                 <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-mansory/10 border border-mansory/35 text-mansory hover:bg-mansory hover:text-obsidian text-xs font-bold transition">
@@ -1697,6 +1791,145 @@
     renderActiveTab();
   </script>
   <script>
+    // =========================================================================
+    // LIVE EVENT ALERT ENGINE (Goals, Yellow Cards, Red Cards, Penalties)
+    // =========================================================================
+    const ALERT_PREFS_KEY = 'mansory_alert_prefs_v1';
+    const SEEN_EVENTS_KEY = 'mansory_seen_events_v1';
+
+    function loadAlertPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(ALERT_PREFS_KEY)) || { goal: true, yellow: true, red: true, penalty: true, sound: true };
+      } catch (e) {
+        return { goal: true, yellow: true, red: true, penalty: true, sound: true };
+      }
+    }
+
+    function saveAlertPrefs(prefs) {
+      try { localStorage.setItem(ALERT_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    function getSeenEvents() {
+      try { return new Set(JSON.parse(localStorage.getItem(SEEN_EVENTS_KEY)) || []); } catch (e) { return new Set(); }
+    }
+
+    function markEventSeen(id) {
+      const s = getSeenEvents();
+      s.add(id);
+      try { localStorage.setItem(SEEN_EVENTS_KEY, JSON.stringify([...s].slice(-120))); } catch (e) {}
+    }
+
+    function playAlertSound(kind) {
+      try {
+        const prefs = loadAlertPrefs();
+        if (!prefs.sound) return;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const freq = kind === 'goal' || kind === 'penalty_goal' ? 660 : kind === 'red' ? 240 : 440;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (kind === 'goal' || kind === 'penalty_goal') {
+          osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.22);
+        }
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.46);
+      } catch (e) {}
+    }
+
+    function triggerLiveAlert(ev) {
+      const prefs = loadAlertPrefs();
+      if ((ev.kind === 'goal' && !prefs.goal) ||
+          (ev.kind === 'yellow' && !prefs.yellow) ||
+          (ev.kind === 'red' && !prefs.red) ||
+          ((ev.kind === 'penalty_goal' || ev.kind === 'penalty_miss') && !prefs.penalty)) {
+        return;
+      }
+
+      const metaMap = {
+        goal: { icon: '⚽', label: 'גול!!', border: 'border-emerald-400' },
+        penalty_goal: { icon: '🎯⚽', label: 'פנדל — גול!!', border: 'border-mansory' },
+        penalty_miss: { icon: '🎯❌', label: 'פנדל — החמצה!', border: 'border-amber-400' },
+        yellow: { icon: '🟨', label: 'כרטיס צהוב', border: 'border-amber-400' },
+        red: { icon: '🟥', label: 'כרטיס אדום!', border: 'border-red-500' }
+      };
+      const meta = metaMap[ev.kind] || metaMap.goal;
+
+      const banner = document.getElementById('live-alert-banner');
+      banner.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[94vw] max-w-md rounded-2xl border-2 ${meta.border} bg-[#080f16]/95 backdrop-blur-xl shadow-2xl p-4 transition-all duration-300`;
+      document.getElementById('live-alert-icon').textContent = meta.icon;
+      document.getElementById('live-alert-type').textContent = `${meta.label} • דקה ${ev.minute}`;
+      document.getElementById('live-alert-title').textContent = `${ev.player || ev.detail} (${ev.team})`;
+      document.getElementById('live-alert-sub').textContent = ev.assist ? `בישול: ${ev.assist}` : ev.matchScore ? `תוצאה עדכנית: ${ev.matchScore}` : '';
+      banner.classList.remove('hidden');
+      clearTimeout(window.__alertBannerTimer);
+      window.__alertBannerTimer = setTimeout(() => banner.classList.add('hidden'), 6500);
+
+      playAlertSound(ev.kind);
+      if (navigator.vibrate) {
+        navigator.vibrate(ev.kind === 'goal' || ev.kind === 'penalty_goal' ? [180, 90, 180] : [120]);
+      }
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`${meta.icon} ${meta.label} (${ev.minute})`, {
+            body: `${ev.player || ev.detail} — ${ev.team}${ev.matchScore ? ' | ' + ev.matchScore : ''}`,
+            icon: '/icon.svg'
+          });
+        } catch (e) {}
+      }
+    }
+
+    function testLiveAlert(kind) {
+      const samples = {
+        goal: { kind: 'goal', minute: "73'", player: 'קיליאן אמבפה', team: 'ריאל מדריד', assist: 'ויניסיוס ז׳וניור', matchScore: '2 : 0' },
+        yellow: { kind: 'yellow', minute: "54'", player: 'אוליבייה ורדון', team: 'מכבי נתניה', matchScore: '1 : 0' },
+        red: { kind: 'red', minute: "81'", player: 'שחקן יריב', team: 'הפועל חיפה', matchScore: '0 : 1' },
+        penalty_goal: { kind: 'penalty_goal', minute: "89'", player: 'מתאוס דאבו', team: 'מכבי נתניה', matchScore: '2 : 1' }
+      };
+      triggerLiveAlert(samples[kind] || samples.goal);
+    }
+
+    function initAlertsUI() {
+      const prefs = loadAlertPrefs();
+      const map = [['pref-goal', 'goal'], ['pref-yellow', 'yellow'], ['pref-red', 'red'], ['pref-penalty', 'penalty'], ['pref-sound', 'sound']];
+      map.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.checked = Boolean(prefs[key]);
+        el.addEventListener('change', () => {
+          const updated = loadAlertPrefs();
+          updated[key] = el.checked;
+          saveAlertPrefs(updated);
+          const anyOn = updated.goal || updated.yellow || updated.red || updated.penalty;
+          const dot = document.getElementById('alerts-dot');
+          if (dot) dot.className = `w-2 h-2 rounded-full ${anyOn ? 'bg-emerald-400' : 'bg-slate-500'}`;
+        });
+      });
+
+      const modal = document.getElementById('alerts-modal');
+      document.getElementById('alerts-btn')?.addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('close-alerts-modal')?.addEventListener('click', () => modal.classList.add('hidden'));
+      modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      document.getElementById('enable-browser-notif-btn')?.addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showToast('הדפדפן הזה אינו תומך בהתראות מערכת — התראות הבאנר והצליל באפליקציה עדיין פעילות!');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          showToast('התראות המערכת הופעלו בהצלחה!');
+          testLiveAlert('goal');
+        } else {
+          showToast('ההרשאה נדחתה — תמשיך לקבל התראות באנר וצליל בתוך האפליקציה.');
+        }
+      });
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/service-worker.js').catch(() => {});
@@ -1720,7 +1953,28 @@
             LIVE_MATCH.updatedAt = sportsRes.value.updatedAt;
           }
           if (sportsRes.value.liveMatch) {
-            Object.assign(LIVE_MATCH, sportsRes.value.liveMatch);
+            const lm = sportsRes.value.liveMatch;
+            const prevHome = LIVE_MATCH.homeScore;
+            const prevAway = LIVE_MATCH.awayScore;
+            const sameMatch = LIVE_MATCH.id === lm.id;
+            Object.assign(LIVE_MATCH, lm);
+
+            // Detect new events (Goals / Yellow / Red / Penalty)
+            const seen = getSeenEvents();
+            if (Array.isArray(lm.events)) {
+              lm.events.forEach(ev => {
+                if (!seen.has(ev.id)) {
+                  markEventSeen(ev.id);
+                  if (window.__hasInitialLiveLoad) {
+                    triggerLiveAlert({ ...ev, matchScore: `${lm.homeScore} : ${lm.awayScore}` });
+                  }
+                }
+              });
+            } else if (sameMatch && window.__hasInitialLiveLoad && (lm.homeScore > prevHome || lm.awayScore > prevAway)) {
+              const scorerTeam = lm.homeScore > prevHome ? lm.home : lm.away;
+              triggerLiveAlert({ kind: 'goal', minute: lm.minute, player: 'גול חדש!', team: scorerTeam, matchScore: `${lm.homeScore} : ${lm.awayScore}` });
+            }
+            window.__hasInitialLiveLoad = true;
             const badge = document.getElementById('hero-live-badge-text');
             if (badge) badge.textContent = `חי עכשיו • ${LIVE_MATCH.home} ${LIVE_MATCH.homeScore}:${LIVE_MATCH.awayScore} ${LIVE_MATCH.away} (דקה ${LIVE_MATCH.minute})`;
             updated = true;
@@ -1737,7 +1991,9 @@
       } catch (e) {}
     }
     window.addEventListener('load', () => {
+      initAlertsUI();
       setTimeout(() => syncLiveFromServer(false), 600);
+      setInterval(() => syncLiveFromServer(false), 60000);
       const btn = document.getElementById('refresh-btn');
       if (btn) btn.addEventListener('click', () => syncLiveFromServer(true));
     });

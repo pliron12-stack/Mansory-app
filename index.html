@@ -1060,6 +1060,12 @@
         if (state.tabHistory.length > 20) state.tabHistory.shift();
       }
       state.activeTab = tab;
+      // Load the complete fixture list when the user opens the fixtures tab.
+      // Previously this request only ran after changing the mode, so the
+      // initial board could keep showing its small static fallback list.
+      if (tab === 'fixtures') {
+        fetchLiveFixtures('all', state.fixtureMode);
+      }
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
@@ -2226,12 +2232,17 @@
         const r = await fetch(`/api/sports?type=fixtures&league=all&mode=${mode || 'upcoming'}`);
         if (!r.ok) return;
         const j = await r.json();
-        if (j.configured && Array.isArray(j.fixtures) && j.fixtures.length > 0) {
+        if (j.configured && Array.isArray(j.fixtures)) {
+          // Cache even an empty result so the board does not silently fall
+          // back to a short hard-coded sample when the API returns no games.
           LIVE_FIXTURES_CACHE[mode || 'upcoming'] = j.fixtures;
           if (state.activeTab === 'fixtures') {
             renderFixtures();
             lucide.createIcons();
           }
+        } else if (state.activeTab === 'fixtures') {
+          const list = document.getElementById('fixtures-list');
+          if (list) list.innerHTML = `<div class="mansory-card rounded-2xl p-6 text-center text-amber-300 text-sm">לא התקבלו נתוני משחקים מהשרת. בדוק את חיבור API-Football ואת פריסת Vercel.</div>`;
         }
       } catch (e) {}
     }

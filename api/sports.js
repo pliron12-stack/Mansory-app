@@ -288,7 +288,7 @@ export default async function handler(req, res) {
 
       const fetched = await Promise.allSettled(
         leaguesToFetch.map(lid =>
-          fetch(`${API_BASE}/fixtures?league=${lid}&season=${season}&${mode}=10&timezone=Asia/Jerusalem`, { headers })
+          fetch(`${API_BASE}/fixtures?league=${lid}&season=${season}&${mode}=99&timezone=Asia/Jerusalem`, { headers })
             .then(r => r.ok ? r.json() : { response: [] })
         )
       );

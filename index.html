@@ -1316,8 +1316,7 @@
     // =========================================================================
     function renderFixtures() {
       const liveSrc = LIVE_FIXTURES_CACHE[state.fixtureMode];
-      const fallbackSrc = state.fixtureMode === 'upcoming' ? UPCOMING_FIXTURES : RECENT_RESULTS;
-      const source = (Array.isArray(liveSrc) && liveSrc.length > 0) ? liveSrc : fallbackSrc;
+      const source = Array.isArray(liveSrc) ? liveSrc : [];
       const filtered = source.filter(f => {
         const fKey = f.leagueKey || (f.compType === 'אלופות' ? 'ucl' : f.team === 'mn' ? 'ligat' : 'laliga');
         if (state.teamScope === 'fav' && !(f.isFavorite || f.team === 'rm' || f.team === 'mn')) return false;
@@ -1327,8 +1326,18 @@
       });
 
       const list = document.getElementById('fixtures-list');
+      if (!Array.isArray(liveSrc)) {
+        list.innerHTML = `<div class="mansory-card rounded-2xl p-8 text-center text-slate-300 text-sm">טוען משחקים מכל הקבוצות בליגות...</div>`;
+        return;
+      }
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="mansory-card rounded-2xl p-8 text-center text-slate-400 text-sm">אין משחקים להצגה במסנן הנבחר.</div>`;
+        const diag = window.LIVE_FIXTURES_DIAGNOSTICS || [];
+        const failed = diag.filter(d => !d.ok);
+        const details = failed.map(d => `${d.leagueId}: ${d.error || 'שגיאה'}`).join('<br>');
+        list.innerHTML = `<div class="mansory-card rounded-2xl p-6 text-center text-slate-300 text-sm">
+          <div class="font-bold text-white mb-2">${failed.length ? 'לא ניתן לטעון את כל נתוני הליגות' : 'אין משחקים להצגה במסנן הנבחר.'}</div>
+          ${failed.length ? `<div class="text-amber-300 text-xs leading-6">${details}</div><div class="text-slate-400 text-xs mt-2">בדוק את מפתח API-Football ואת העונה המוגדרת ב-Vercel.</div>` : ''}
+        </div>`;
         return;
       }
 
@@ -2228,23 +2237,36 @@
     }
 
     async function fetchLiveFixtures(league, mode) {
+      const selectedMode = mode || 'upcoming';
+      const list = document.getElementById('fixtures-list');
+      if (state.activeTab === 'fixtures' && list) {
+        list.innerHTML = `<div class="mansory-card rounded-2xl p-8 text-center text-slate-300 text-sm">טוען משחקים מכל הקבוצות בליגות...</div>`;
+      }
       try {
-        const r = await fetch(`/api/sports?type=fixtures&league=all&mode=${mode || 'upcoming'}`);
-        if (!r.ok) return;
-        const j = await r.json();
-        if (j.configured && Array.isArray(j.fixtures)) {
-          // Cache even an empty result so the board does not silently fall
-          // back to a short hard-coded sample when the API returns no games.
-          LIVE_FIXTURES_CACHE[mode || 'upcoming'] = j.fixtures;
-          if (state.activeTab === 'fixtures') {
-            renderFixtures();
-            lucide.createIcons();
-          }
-        } else if (state.activeTab === 'fixtures') {
-          const list = document.getElementById('fixtures-list');
-          if (list) list.innerHTML = `<div class="mansory-card rounded-2xl p-6 text-center text-amber-300 text-sm">לא התקבלו נתוני משחקים מהשרת. בדוק את חיבור API-Football ואת פריסת Vercel.</div>`;
+        const r = await fetch(`/api/sports?type=fixtures&league=all&mode=${selectedMode}&_=${Date.now()}`, { cache: 'no-store' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          throw new Error(j.details || j.error || `שגיאת שרת ${r.status}`);
         }
-      } catch (e) {}
+        if (!j.configured) {
+          throw new Error(j.message || 'מפתח API_FOOTBALL_KEY חסר בהגדרות Vercel.');
+        }
+        window.LIVE_FIXTURES_DIAGNOSTICS = j.diagnostics || [];
+        LIVE_FIXTURES_CACHE[selectedMode] = Array.isArray(j.fixtures) ? j.fixtures : [];
+        if (state.activeTab === 'fixtures') {
+          renderFixtures();
+          lucide.createIcons();
+        }
+      } catch (e) {
+        window.LIVE_FIXTURES_DIAGNOSTICS = [{ leagueId: 'שרת', ok: false, error: e.message || 'שגיאה לא ידועה' }];
+        if (state.activeTab === 'fixtures' && list) {
+          list.innerHTML = `<div class="mansory-card rounded-2xl p-6 text-center">
+            <div class="font-bold text-amber-300 mb-2">לא הצלחנו לטעון את משחקי הליגות</div>
+            <div class="text-slate-300 text-xs leading-6">${String(e.message || e).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}</div>
+            <div class="text-slate-400 text-xs mt-3">הודעת השגיאה תעזור לנו לזהות אם הבעיה במפתח, בעונה או בהרשאות ה-API.</div>
+          </div>`;
+        }
+      }
     }
 
     async function syncLiveFromServer(manual = false) {

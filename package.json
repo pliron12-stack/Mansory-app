@@ -1,0 +1,10 @@
+{
+  "name": "mansory-matchday",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MANSORY MATCHDAY - Real Madrid & Maccabi Netanya live sports hub (Vercel + PWA)",
+  "engines": {
+    "node": ">=18"
+  }
+}

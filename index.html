@@ -295,10 +295,6 @@
         <i data-lucide="newspaper" class="w-4 h-4"></i>
         <span>חדשות בלעדיות</span>
       </button>
-      <button data-tab="fixtures" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
-        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-        <span>לוח משחקים</span>
-      </button>
       <button data-tab="standings" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
         <i data-lucide="trophy" class="w-4 h-4"></i>
         <span>ליגות ונתונים</span>
@@ -357,8 +353,8 @@
               <i data-lucide="layout-grid" class="w-4 h-4"></i>
               <span>מגרש הרכבים</span>
             </button>
-            <button onclick="switchTab('fixtures')" class="px-4 py-2.5 bg-white/10 text-white border border-white/20 font-bold text-xs sm:text-sm rounded-lg hover:border-mansory hover:text-mansory transition backdrop-blur-md">
-              <span>משחקים קרובים</span>
+            <button onclick="openLeagueFixtures()" class="px-4 py-2.5 bg-white/10 text-white border border-white/20 font-bold text-xs sm:text-sm rounded-lg hover:border-mansory hover:text-mansory transition backdrop-blur-md">
+              <span>משחקים קרובים בליגה</span>
             </button>
           </div>
         </div>
@@ -441,33 +437,6 @@
       <div id="news-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- TAB 3: FIXTURES -->
-    <section id="tab-fixtures" class="tab-panel hidden space-y-5 fade-in">
-      <div class="mansory-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl font-black text-white flex items-center gap-2">
-            <i data-lucide="calendar-clock" class="w-5 h-5 text-mansory"></i>
-            <span>לוח משחקים ותוצאות &bull; שעון ישראל (IST)</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">תאריכים ושעות פתיחה מדויקות בכל המסגרות</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex bg-obsidian p-1 rounded-lg border border-white/10">
-            <button data-fixture-mode="upcoming" class="fixture-mode-btn px-3 py-1.5 text-xs font-bold rounded-md bg-mansory text-obsidian transition">משחקים קרובים</button>
-            <button data-fixture-mode="results" class="fixture-mode-btn px-3 py-1.5 text-xs font-bold rounded-md text-slate-300 hover:text-white transition">תוצאות אחרונות</button>
-          </div>
-          <select id="fixture-comp" class="px-3 py-2 text-xs bg-obsidian border border-white/15 rounded-lg text-white focus:outline-none focus:border-mansory">
-            <option value="all">כל המסגרות</option>
-            <option value="ליגה">ליגה בלבד</option>
-            <option value="גביע">גביע</option>
-            <option value="אלופות">ליגת האלופות</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="fixtures-list" class="space-y-3"></div>
-    </section>
-
     <!-- TAB 4: STANDINGS -->
     <section id="tab-standings" class="tab-panel hidden space-y-5 fade-in">
       <div class="mansory-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -490,7 +459,7 @@
         <button data-hub-tab="table" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-mansory text-obsidian border-mansory glow-cyan transition">טבלה</button>
         <button data-hub-tab="scorers" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white transition">⚽ מלך השערים</button>
         <button data-hub-tab="assists" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white transition">🎯 מלך הבישולים</button>
-        <button data-hub-tab="fixtures" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white transition">📅 לוח משחקים</button>
+        <button data-hub-tab="fixtures" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white transition">📅 משחקי הליגה</button>
       </div>
 
       <!-- Panel: Table -->
@@ -982,7 +951,6 @@
     const TAB_LABELS = {
       overview: 'סקירה',
       news: 'חדשות בלעדיות',
-      fixtures: 'לוח משחקים',
       standings: 'טבלאות ליגה',
       lineups: 'הרכבים לפני משחק',
       match: 'מרכז המשחק'
@@ -992,8 +960,6 @@
       activeTab: 'overview',
       tabHistory: [],
       teamScope: 'all',
-      fixtureMode: 'upcoming',
-      fixtureComp: 'all',
       activeLeague: 'laliga',
       hubTab: 'table',
       sortKey: 'pts',
@@ -1060,12 +1026,6 @@
         if (state.tabHistory.length > 20) state.tabHistory.shift();
       }
       state.activeTab = tab;
-      // Load the complete fixture list when the user opens the fixtures tab.
-      // Previously this request only ran after changing the mode, so the
-      // initial board could keep showing its small static fallback list.
-      if (tab === 'fixtures') {
-        fetchLiveFixtures('all', state.fixtureMode);
-      }
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
@@ -1097,10 +1057,17 @@
       switchTab('lineups');
     }
 
+    function openLeagueFixtures(league = state.activeLeague) {
+      state.activeLeague = league;
+      state.hubTab = 'fixtures';
+      switchTab('standings');
+      renderLeagueHubPanels();
+      fetchLeagueFixturesHub(league);
+    }
+
     function renderActiveTab() {
       if (state.activeTab === 'overview') renderOverview();
       if (state.activeTab === 'news') renderNews();
-      if (state.activeTab === 'fixtures') renderFixtures();
       if (state.activeTab === 'standings') { renderStandings(); renderLeagueHubPanels(); }
       if (state.activeTab === 'lineups') renderLineups();
       if (state.activeTab === 'match') renderMatchCenter();
@@ -1135,7 +1102,7 @@
         liveContainer.innerHTML = `
           <div class="mansory-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 border-white/10">
             <div class="text-xs sm:text-sm text-slate-300 font-semibold">אין משחקים חיים כרגע בליגה שנבחרה. המשחקים הקרובים מוצגים למטה.</div>
-            <button onclick="switchTab('fixtures')" class="shrink-0 text-xs font-bold text-mansory hover:text-mansoryGlow">ללוח המשחקים &larr;</button>
+            <button onclick="openLeagueFixtures()" class="shrink-0 text-xs font-bold text-mansory hover:text-mansoryGlow">ללוח המשחקים &larr;</button>
           </div>
         `;
       } else {
@@ -1314,85 +1281,6 @@
     // =========================================================================
     // RENDER: FIXTURES & RESULTS
     // =========================================================================
-    function renderFixtures() {
-      const liveSrc = LIVE_FIXTURES_CACHE[state.fixtureMode];
-      const source = Array.isArray(liveSrc) ? liveSrc : [];
-      const filtered = source.filter(f => {
-        const fKey = f.leagueKey || (f.compType === 'אלופות' ? 'ucl' : f.team === 'mn' ? 'ligat' : 'laliga');
-        if (state.teamScope === 'fav' && !(f.isFavorite || f.team === 'rm' || f.team === 'mn')) return false;
-        if ((state.teamScope === 'ligat' || state.teamScope === 'laliga' || state.teamScope === 'ucl') && fKey !== state.teamScope) return false;
-        if (state.fixtureComp !== 'all' && f.compType && f.compType !== state.fixtureComp) return false;
-        return true;
-      });
-
-      const list = document.getElementById('fixtures-list');
-      if (!Array.isArray(liveSrc)) {
-        list.innerHTML = `<div class="mansory-card rounded-2xl p-8 text-center text-slate-300 text-sm">טוען משחקים מכל הקבוצות בליגות...</div>`;
-        return;
-      }
-      if (filtered.length === 0) {
-        const diag = window.LIVE_FIXTURES_DIAGNOSTICS || [];
-        const failed = diag.filter(d => !d.ok);
-        const details = failed.map(d => `${d.leagueId}: ${d.error || 'שגיאה'}`).join('<br>');
-        list.innerHTML = `<div class="mansory-card rounded-2xl p-6 text-center text-slate-300 text-sm">
-          <div class="font-bold text-white mb-2">${failed.length ? 'לא ניתן לטעון את כל נתוני הליגות' : 'אין משחקים להצגה במסנן הנבחר.'}</div>
-          ${failed.length ? `<div class="text-amber-300 text-xs leading-6">${details}</div><div class="text-slate-400 text-xs mt-2">בדוק את מפתח API-Football ואת העונה המוגדרת ב-Vercel.</div>` : ''}
-        </div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(f => {
-        const outcomeBadge = f.outcome === 'W'
-          ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ניצחון</span>'
-          : f.outcome === 'D'
-            ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">תיקו</span>'
-            : f.outcome === 'L'
-              ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40">הפסד</span>'
-              : '';
-
-        return `
-          <div onclick="openMatchCenter('${f.id}')" class="mansory-card rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer">
-            <div class="flex items-center gap-3 md:w-52 shrink-0">
-              <div class="bg-obsidian border border-mansory/35 rounded-lg px-3 py-2 text-center min-w-[72px]">
-                <div class="font-num font-bold text-lg text-mansory leading-none">${f.time}</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">${f.day}</div>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-white tabular-nums">${f.date}</div>
-                <div class="text-[11px] text-slate-400">${f.comp} &bull; ${f.round}</div>
-              </div>
-            </div>
-
-            <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  ${teamBadge(f.team)}
-                  ${outcomeBadge}
-                </div>
-                <div class="text-sm sm:text-base font-extrabold text-white">
-                  ${f.home}
-                  ${f.score ? `<span class="font-num text-mansory mx-2 px-2 py-0.5 bg-obsidian rounded border border-mansory/30">${f.score}</span>` : `<span class="font-num text-slate-500 mx-2">VS</span>`}
-                  ${f.away}
-                </div>
-                <div class="text-[11px] text-slate-400 flex items-center gap-1">
-                  <i data-lucide="map-pin" class="w-3 h-3 text-mansory"></i>
-                  <span>${f.venue}</span>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="event.stopPropagation(); openMatchCenter('${f.id}')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-mansory/15 border border-mansory/40 text-mansory hover:bg-mansory hover:text-obsidian transition">
-                  מרכז משחק
-                </button>
-                <button onclick="event.stopPropagation(); openLineupForTeam('${f.team}')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-white/5 border border-white/15 text-slate-200 hover:border-mansory hover:text-mansory transition">
-                  הרכב
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
 
     // =========================================================================
     // RENDER: STANDINGS
@@ -1881,17 +1769,23 @@
 
     async function fetchLeagueFixturesHub(league) {
       if (LIVE_LEAGUE_FX_CACHE[league]) return;
+      const list = document.getElementById('hub-fixtures-list');
+      if (state.activeTab === 'standings' && state.activeLeague === league && list) {
+        list.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">טוען משחקים קרובים של כל קבוצות הליגה...</div>`;
+      }
       try {
-        const r = await fetch(`/api/sports?type=fixtures&league=${league}&mode=next`);
-        if (!r.ok) return;
-        const j = await r.json();
-        if (j.configured && Array.isArray(j.fixtures)) {
-          LIVE_LEAGUE_FX_CACHE[league] = j.fixtures;
-          if (state.activeTab === 'standings' && state.activeLeague === league) {
-            renderLeagueHubPanels();
-          }
+        const r = await fetch(`/api/sports?type=fixtures&league=${league}&mode=upcoming&_=${Date.now()}`, { cache: 'no-store' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.details || j.error || `שגיאת שרת ${r.status}`);
+        if (!j.configured || !Array.isArray(j.fixtures)) throw new Error(j.message || 'מקור הנתונים לא החזיר רשימת משחקים.');
+        LIVE_LEAGUE_FX_CACHE[league] = j.fixtures;
+        if (state.activeTab === 'standings' && state.activeLeague === league) renderLeagueHubPanels();
+      } catch (e) {
+        if (state.activeTab === 'standings' && state.activeLeague === league && list) {
+          const safe = String(e.message || e).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+          list.innerHTML = `<div class="py-5 text-center text-xs text-amber-300">לא הצלחנו לטעון את משחקי הליגה כרגע.<div class="text-slate-400 mt-2">${safe}</div></div>`;
         }
-      } catch (e) {}
+      }
     }
 
     function renderPlayerStatRows(items, metricLabel, emptyMsg) {
@@ -1948,11 +1842,11 @@
       // League Fixtures
       const fTitle = document.getElementById('hub-fixtures-title');
       if (fTitle) fTitle.textContent = `לוח משחקים קרוב — ${titleName}`;
-      const fxList = LIVE_LEAGUE_FX_CACHE[lg] || UPCOMING_FIXTURES.filter(f => (lg === 'laliga' && f.team === 'rm' && f.compType === 'ליגה') || (lg === 'ligat' && f.team === 'mn' && f.compType === 'ליגה') || (lg === 'ucl' && f.compType === 'אלופות'));
+      const fxList = LIVE_LEAGUE_FX_CACHE[lg] || [];
       const fEl = document.getElementById('hub-fixtures-list');
       if (fEl) {
         if (!fxList || fxList.length === 0) {
-          fEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">טוען משחקים קרובים מהשרת...</div>`;
+          fEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">לא נמצאו כרגע משחקים קרובים במקור הנתונים של הליגה.</div>`;
         } else {
           fEl.innerHTML = fxList.map(f => `
             <div onclick="openMatchCenter('${f.id}')" class="cursor-pointer bg-obsidian/80 border ${f.isFavorite ? 'border-mansory/50' : 'border-white/10'} hover:border-mansory rounded-xl p-3.5 flex items-center justify-between gap-3 transition">
@@ -1993,29 +1887,10 @@
         if (state.teamScope === 'laliga' || state.teamScope === 'ligat' || state.teamScope === 'ucl') {
           state.activeLeague = state.teamScope;
           fetchLiveStandings(state.teamScope);
-          fetchLiveFixtures(state.teamScope, state.fixtureMode);
+          fetchLeagueFixturesHub(state.teamScope);
         }
         renderActiveTab();
       });
-    });
-
-    document.querySelectorAll('.fixture-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.fixtureMode = btn.dataset.fixtureMode;
-        document.querySelectorAll('.fixture-mode-btn').forEach(b => {
-          const active = b === btn;
-          b.className = `fixture-mode-btn px-3 py-1.5 text-xs font-bold rounded-md transition ${active ? 'bg-mansory text-obsidian' : 'text-slate-300 hover:text-white'}`;
-        });
-        renderFixtures();
-        fetchLiveFixtures('all', state.fixtureMode);
-        lucide.createIcons();
-      });
-    });
-
-    document.getElementById('fixture-comp').addEventListener('change', e => {
-      state.fixtureComp = e.target.value;
-      renderFixtures();
-      lucide.createIcons();
     });
 
     document.querySelectorAll('.league-toggle-btn').forEach(btn => {
@@ -2236,38 +2111,6 @@
       } catch (e) {}
     }
 
-    async function fetchLiveFixtures(league, mode) {
-      const selectedMode = mode || 'upcoming';
-      const list = document.getElementById('fixtures-list');
-      if (state.activeTab === 'fixtures' && list) {
-        list.innerHTML = `<div class="mansory-card rounded-2xl p-8 text-center text-slate-300 text-sm">טוען משחקים מכל הקבוצות בליגות...</div>`;
-      }
-      try {
-        const r = await fetch(`/api/sports?type=fixtures&league=all&mode=${selectedMode}&_=${Date.now()}`, { cache: 'no-store' });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          throw new Error(j.details || j.error || `שגיאת שרת ${r.status}`);
-        }
-        if (!j.configured) {
-          throw new Error(j.message || 'מפתח API_FOOTBALL_KEY חסר בהגדרות Vercel.');
-        }
-        window.LIVE_FIXTURES_DIAGNOSTICS = j.diagnostics || [];
-        LIVE_FIXTURES_CACHE[selectedMode] = Array.isArray(j.fixtures) ? j.fixtures : [];
-        if (state.activeTab === 'fixtures') {
-          renderFixtures();
-          lucide.createIcons();
-        }
-      } catch (e) {
-        window.LIVE_FIXTURES_DIAGNOSTICS = [{ leagueId: 'שרת', ok: false, error: e.message || 'שגיאה לא ידועה' }];
-        if (state.activeTab === 'fixtures' && list) {
-          list.innerHTML = `<div class="mansory-card rounded-2xl p-6 text-center">
-            <div class="font-bold text-amber-300 mb-2">לא הצלחנו לטעון את משחקי הליגות</div>
-            <div class="text-slate-300 text-xs leading-6">${String(e.message || e).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}</div>
-            <div class="text-slate-400 text-xs mt-3">הודעת השגיאה תעזור לנו לזהות אם הבעיה במפתח, בעונה או בהרשאות ה-API.</div>
-          </div>`;
-        }
-      }
-    }
 
     async function syncLiveFromServer(manual = false) {
       try {

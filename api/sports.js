@@ -225,6 +225,7 @@ function mapFixture(f) {
     leagueId: lid,
     leagueKey,
     comp: LEAGUE_HE[lid] || f.league?.name || '',
+    compType: lid === 2 ? 'אלופות' : 'ליגה',
     round: f.league?.round || '',
     home: toHebrewTeam(homeEn),
     away: toHebrewTeam(awayEn),
@@ -281,24 +282,50 @@ export default async function handler(req, res) {
 
     if (type === 'fixtures') {
       const leagueParam = req.query.league || 'all';
-      const mode = req.query.mode === 'results' ? 'last' : 'next';
+      const mode = req.query.mode === 'results' ? 'results' : 'upcoming';
       const leaguesToFetch = leagueParam === 'all'
         ? [383, 140, 2]
         : [LEAGUE_IDS[leagueParam] || 140];
 
-      const fetched = await Promise.allSettled(
-        leaguesToFetch.map(lid =>
-          fetch(`${API_BASE}/fixtures?league=${lid}&season=${season}&${mode}=99&timezone=Asia/Jerusalem`, { headers })
-            .then(r => r.ok ? r.json() : { response: [] })
-        )
-      );
+      // API-Football paginates season fixtures. Read every page so the board
+      // is not limited to the first batch of matches returned by the API.
+      async function fetchAllLeagueFixtures(lid) {
+        const firstUrl = `${API_BASE}/fixtures?league=${lid}&season=${season}&page=1&timezone=Asia/Jerusalem`;
+        const firstResponse = await fetch(firstUrl, { headers });
+        if (!firstResponse.ok) throw new Error(`API-Football HTTP ${firstResponse.status}`);
+        const firstJson = await firstResponse.json();
+        const all = [...(firstJson.response || [])];
+        const totalPages = Number(firstJson.paging?.total || 1);
+
+        for (let start = 2; start <= totalPages; start += 5) {
+          const pages = [];
+          for (let page = start; page < Math.min(start + 5, totalPages + 1); page++) {
+            pages.push(page);
+          }
+          const batch = await Promise.all(pages.map(async page => {
+            const r = await fetch(`${API_BASE}/fixtures?league=${lid}&season=${season}&page=${page}&timezone=Asia/Jerusalem`, { headers });
+            if (!r.ok) return [];
+            const j = await r.json();
+            return j.response || [];
+          }));
+          all.push(...batch.flat());
+        }
+        return all;
+      }
+
+      const fetched = await Promise.allSettled(leaguesToFetch.map(fetchAllLeagueFixtures));
+      const finishedStatuses = new Set(['FT', 'AET', 'PEN']);
       const fixtures = fetched
-        .flatMap(x => x.status === 'fulfilled' ? (x.value.response || []) : [])
+        .flatMap(x => x.status === 'fulfilled' ? x.value : [])
+        .filter(f => mode === 'results'
+          ? finishedStatuses.has(f.fixture?.status?.short)
+          : !finishedStatuses.has(f.fixture?.status?.short)
+            && !['CANC', 'ABD', 'AWD', 'WO'].includes(f.fixture?.status?.short))
         .map(mapFixture)
         .sort((a, b) => {
           const da = new Date(a.dateISO).getTime() || 0;
           const db = new Date(b.dateISO).getTime() || 0;
-          return mode === 'last' ? db - da : da - db;
+          return mode === 'results' ? db - da : da - db;
         });
 
       res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');

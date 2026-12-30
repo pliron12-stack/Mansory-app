@@ -968,6 +968,14 @@
     };
 
     // Helpers
+    function matchesTeamScope(team, scope = state.teamScope) {
+      if (scope === 'all' || scope === 'fav') return true;
+      if (scope === 'laliga') return team === 'rm';
+      if (scope === 'ligat') return team === 'mn';
+      if (scope === 'ucl') return team === 'rm';
+      return true;
+    }
+
     function teamBadge(team) {
       if (team === 'rm') {
         return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-white border border-white/25">ריאל מדריד</span>`;
@@ -1119,9 +1127,17 @@
       const nextGrid = document.getElementById('next-matches-grid');
       const nextRM = UPCOMING_FIXTURES.find(f => f.team === 'rm');
       const nextMN = UPCOMING_FIXTURES.find(f => f.team === 'mn');
+      const nextUCL = UPCOMING_FIXTURES.find(f => f.compType === 'אלופות') || nextRM;
       const items = [];
-      if (state.teamScope === 'all' || state.teamScope === 'rm') items.push(nextRM);
-      if (state.teamScope === 'all' || state.teamScope === 'mn') items.push(nextMN);
+      if (state.teamScope === 'all' || state.teamScope === 'fav') {
+        items.push(nextRM, nextMN);
+      } else if (state.teamScope === 'laliga') {
+        items.push(nextRM);
+      } else if (state.teamScope === 'ligat') {
+        items.push(nextMN);
+      } else if (state.teamScope === 'ucl') {
+        items.push(nextUCL);
+      }
 
       nextGrid.className = `grid grid-cols-1 ${items.length > 1 ? 'lg:grid-cols-2' : ''} gap-5`;
       nextGrid.innerHTML = items.map(m => `
@@ -1160,13 +1176,27 @@
         </div>
       `).join('');
 
-      // KPI Grid
-      const kpis = [
-        { label: 'ריאל מדריד • לה ליגה', value: 'מקום 2', sub: '43 נק׳ | 18 משחקים (+33)', show: state.teamScope !== 'mn' },
-        { label: 'מלך השערים • ריאל', value: 'אמבפה (17)', sub: 'מקום 2 בכובשי לה ליגה', show: state.teamScope !== 'mn' },
-        { label: 'מכבי נתניה • ליגת העל', value: 'מקום 6', sub: '26 נק׳ | 15 משחקים (+12)', show: state.teamScope !== 'rm' },
-        { label: 'מלך השערים • נתניה', value: 'דאבו (8)', sub: 'מוביל כובשי היהלומים', show: state.teamScope !== 'rm' }
-      ].filter(k => k.show);
+      // KPI Grid (strictly scoped to selected league tab!)
+      const sc = state.teamScope;
+      const kpis = [];
+      if (sc === 'all' || sc === 'fav' || sc === 'laliga') {
+        kpis.push(
+          { label: 'ריאל מדריד • לה ליגה', value: 'מקום 2', sub: '43 נק׳ | 18 משחקים (+33)' },
+          { label: 'מלך השערים • ריאל', value: 'אמבפה (17)', sub: 'מקום 2 בכובשי לה ליגה' }
+        );
+      }
+      if (sc === 'all' || sc === 'fav' || sc === 'ligat') {
+        kpis.push(
+          { label: 'מכבי נתניה • ליגת העל', value: 'מקום 6', sub: '26 נק׳ | 15 משחקים (+12)' },
+          { label: 'מלך השערים • נתניה', value: 'דאבו (8)', sub: 'מוביל כובשי היהלומים' }
+        );
+      }
+      if (sc === 'ucl') {
+        kpis.push(
+          { label: 'ליגת האלופות • משחק הבא', value: '19.01 | 22:00', sub: 'ריאל מדריד נגד ל.א.ס.ק. לינץ' },
+          { label: 'מחזור אחרון באלופות', value: 'ניצחון 2:4', sub: 'מול ארסנל בלונדון' }
+        );
+      }
 
       document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
         <div class="mansory-card rounded-xl p-4 border-r-2 border-r-mansory">
@@ -1177,11 +1207,11 @@
       `).join('');
 
       // Top 3 News Preview
-      const filteredNews = NEWS_DATA.filter(n => state.teamScope === 'all' || n.team === state.teamScope).slice(0, 3);
+      const filteredNews = NEWS_DATA.filter(n => matchesTeamScope(n.team)).slice(0, 3);
       document.getElementById('overview-news-grid').innerHTML = filteredNews.map(renderNewsCard).join('');
 
       // Sources Bar
-      const srcItems = EXTERNAL_SOURCES.filter(s => state.teamScope === 'all' || s.team === state.teamScope);
+      const srcItems = EXTERNAL_SOURCES.filter(s => matchesTeamScope(s.team));
       document.getElementById('sources-bar').innerHTML = srcItems.map(s => `
         <a href="${s.url}" target="_blank" rel="noopener noreferrer"
            class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-obsidian border border-white/15 text-slate-200 hover:border-mansory hover:text-mansory transition">
@@ -1222,7 +1252,7 @@
     function renderNews() {
       const q = state.newsQuery.trim().toLowerCase();
       const filtered = NEWS_DATA.filter(n => {
-        if (state.teamScope !== 'all' && n.team !== state.teamScope) return false;
+        if (!matchesTeamScope(n.team)) return false;
         if (state.newsCategory !== 'all' && n.category !== state.newsCategory) return false;
         if (q && !(n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q) || n.source.toLowerCase().includes(q))) return false;
         return true;

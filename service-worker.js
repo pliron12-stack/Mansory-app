@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mansory-matchday-v2';
+const CACHE_NAME = 'mansory-matchday-v5';
 const STATIC_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

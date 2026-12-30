@@ -287,36 +287,47 @@ export default async function handler(req, res) {
         ? [383, 140, 2]
         : [LEAGUE_IDS[leagueParam] || 140];
 
-      // API-Football paginates season fixtures. Read every page so the board
-      // is not limited to the first batch of matches returned by the API.
+      // Fetch every page separately for each competition. Keep league-level
+      // diagnostics so a failed API request cannot silently look like a
+      // successful list containing only the two hard-coded favorite teams.
       async function fetchAllLeagueFixtures(lid) {
-        const firstUrl = `${API_BASE}/fixtures?league=${lid}&season=${season}&page=1&timezone=Asia/Jerusalem`;
-        const firstResponse = await fetch(firstUrl, { headers });
-        if (!firstResponse.ok) throw new Error(`API-Football HTTP ${firstResponse.status}`);
-        const firstJson = await firstResponse.json();
+        const base = `${API_BASE}/fixtures?league=${lid}&season=${season}&timezone=Asia/Jerusalem`;
+        const firstResponse = await fetch(`${base}&page=1`, { headers });
+        const firstJson = await firstResponse.json().catch(() => ({}));
+        if (!firstResponse.ok || (firstJson.errors && Object.keys(firstJson.errors).length)) {
+          throw new Error(`League ${lid}: ${JSON.stringify(firstJson.errors || firstJson.message || `HTTP ${firstResponse.status}`)}`);
+        }
         const all = [...(firstJson.response || [])];
-        const totalPages = Number(firstJson.paging?.total || 1);
+        const totalPages = Math.max(1, Number(firstJson.paging?.total || 1));
 
         for (let start = 2; start <= totalPages; start += 5) {
           const pages = [];
-          for (let page = start; page < Math.min(start + 5, totalPages + 1); page++) {
-            pages.push(page);
-          }
+          for (let page = start; page < Math.min(start + 5, totalPages + 1); page++) pages.push(page);
           const batch = await Promise.all(pages.map(async page => {
-            const r = await fetch(`${API_BASE}/fixtures?league=${lid}&season=${season}&page=${page}&timezone=Asia/Jerusalem`, { headers });
-            if (!r.ok) return [];
-            const j = await r.json();
+            const r = await fetch(`${base}&page=${page}`, { headers });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok || (j.errors && Object.keys(j.errors).length)) {
+              throw new Error(`League ${lid}, page ${page}: ${JSON.stringify(j.errors || j.message || `HTTP ${r.status}`)}`);
+            }
             return j.response || [];
           }));
           all.push(...batch.flat());
         }
-        return all;
+        return { lid, fixtures: all, pages: totalPages };
       }
 
       const fetched = await Promise.allSettled(leaguesToFetch.map(fetchAllLeagueFixtures));
+      const diagnostics = fetched.map((result, index) => ({
+        leagueId: leaguesToFetch[index],
+        ok: result.status === 'fulfilled',
+        count: result.status === 'fulfilled' ? result.value.fixtures.length : 0,
+        pages: result.status === 'fulfilled' ? result.value.pages : 0,
+        error: result.status === 'rejected' ? String(result.reason?.message || result.reason) : null
+      }));
+
+      const rawFixtures = fetched.flatMap(x => x.status === 'fulfilled' ? x.value.fixtures : []);
       const finishedStatuses = new Set(['FT', 'AET', 'PEN']);
-      const fixtures = fetched
-        .flatMap(x => x.status === 'fulfilled' ? x.value : [])
+      const fixtures = rawFixtures
         .filter(f => mode === 'results'
           ? finishedStatuses.has(f.fixture?.status?.short)
           : !finishedStatuses.has(f.fixture?.status?.short)
@@ -328,8 +339,17 @@ export default async function handler(req, res) {
           return mode === 'results' ? db - da : da - db;
         });
 
-      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-      return res.status(200).json({ configured: true, updatedAt: nowTime, fixtures });
+      const hasFailures = diagnostics.some(d => !d.ok);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({
+        configured: true,
+        updatedAt: nowTime,
+        season: Number(season),
+        mode,
+        fixtures,
+        diagnostics,
+        warning: hasFailures ? 'Some leagues could not be loaded. Check diagnostics.' : null
+      });
     }
 
     if (type === 'standings') {

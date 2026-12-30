@@ -301,7 +301,7 @@
       </button>
       <button data-tab="standings" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
         <i data-lucide="trophy" class="w-4 h-4"></i>
-        <span>טבלאות ליגה</span>
+        <span>ליגות ונתונים</span>
       </button>
       <button data-tab="lineups" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
         <i data-lucide="users" class="w-4 h-4"></i>
@@ -485,7 +485,16 @@
         </div>
       </div>
 
-      <div class="mansory-card rounded-2xl overflow-hidden">
+      <!-- League Hub Inner Tabs -->
+      <div class="flex flex-wrap gap-2" id="league-hub-tabs">
+        <button data-hub-tab="table" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-mansory text-obsidian border-mansory glow-cyan transition">טבלה</button>
+        <button data-hub-tab="scorers" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white transition">⚽ מלך השערים</button>
+        <button data-hub-tab="assists" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white transition">🎯 מלך הבישולים</button>
+        <button data-hub-tab="fixtures" class="hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white transition">📅 לוח משחקים</button>
+      </div>
+
+      <!-- Panel: Table -->
+      <div id="hub-panel-table" class="mansory-card rounded-2xl overflow-hidden">
         <div class="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-[#080d13]">
           <div class="flex items-center gap-2">
             <span id="table-title" class="font-bold text-white text-sm sm:text-base">לה ליגה — ספרד (עונת 2026/27)</span>
@@ -511,6 +520,33 @@
             <tbody id="standings-tbody" class="divide-y divide-white/5"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Panel: Top Scorers -->
+      <div id="hub-panel-scorers" class="hidden mansory-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="scorers-title" class="text-sm sm:text-base font-extrabold text-white">מלך השערים</h3>
+          <span class="text-[11px] text-mansory font-semibold">נתונים חיים מהליגה</span>
+        </div>
+        <div id="scorers-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Panel: Top Assists -->
+      <div id="hub-panel-assists" class="hidden mansory-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="assists-title" class="text-sm sm:text-base font-extrabold text-white">מלך הבישולים</h3>
+          <span class="text-[11px] text-mansory font-semibold">נתונים חיים מהליגה</span>
+        </div>
+        <div id="assists-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Panel: League Fixtures -->
+      <div id="hub-panel-fixtures" class="hidden mansory-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="hub-fixtures-title" class="text-sm sm:text-base font-extrabold text-white">לוח משחקים לליגה</h3>
+          <span class="text-[11px] text-slate-400">לחץ על משחק לפרטים מלאים</span>
+        </div>
+        <div id="hub-fixtures-list" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -820,6 +856,21 @@
 
     const UCL_TABLE = [];
     const LIVE_STANDINGS_CACHE = { ligat: null, laliga: null, ucl: null };
+    const LIVE_STATS_CACHE = { ligat: null, laliga: null, ucl: null };
+    const LIVE_LEAGUE_FX_CACHE = { ligat: null, laliga: null, ucl: null };
+    const FALLBACK_SCORERS = {
+      laliga: [
+        { rank: 1, name: 'Raphinha', team: 'ברצלונה', played: 18, goals: 24, assists: 0, highlight: false },
+        { rank: 2, name: 'Kylian Mbappé', team: 'ריאל מדריד', played: 18, goals: 17, assists: 0, highlight: true },
+        { rank: 3, name: 'Yassir Zabiri', team: 'לה ליגה', played: 17, goals: 13, assists: 0, highlight: false },
+        { rank: 4, name: 'Lamine Yamal', team: 'ברצלונה', played: 18, goals: 12, assists: 0, highlight: false },
+        { rank: 5, name: 'Ante Budimir', team: 'אוססונה', played: 17, goals: 10, assists: 0, highlight: false }
+      ],
+      ligat: [
+        { rank: 1, name: 'מתאוס דאבו', team: 'מכבי נתניה', played: 15, goals: 8, assists: 0, highlight: true }
+      ],
+      ucl: []
+    };
     let LIVE_MATCHES = [LIVE_MATCH];
     let LIVE_FIXTURES_CACHE = { upcoming: null, results: null };
 
@@ -905,6 +956,7 @@
       fixtureMode: 'upcoming',
       fixtureComp: 'all',
       activeLeague: 'laliga',
+      hubTab: 'table',
       sortKey: 'pts',
       sortDir: 'desc',
       lineupTeam: 'rm',
@@ -996,7 +1048,7 @@
       if (state.activeTab === 'overview') renderOverview();
       if (state.activeTab === 'news') renderNews();
       if (state.activeTab === 'fixtures') renderFixtures();
-      if (state.activeTab === 'standings') renderStandings();
+      if (state.activeTab === 'standings') { renderStandings(); renderLeagueHubPanels(); }
       if (state.activeTab === 'lineups') renderLineups();
       if (state.activeTab === 'match') renderMatchCenter();
       lucide.createIcons();
@@ -1722,6 +1774,114 @@
       `;
     }
 
+
+    async function fetchLiveLeagueStats(league) {
+      if (LIVE_STATS_CACHE[league]) return;
+      try {
+        const r = await fetch(`/api/sports?type=stats&league=${league}`);
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j.configured && (Array.isArray(j.scorers) || Array.isArray(j.assists))) {
+          LIVE_STATS_CACHE[league] = { scorers: j.scorers || [], assists: j.assists || [] };
+          if (state.activeTab === 'standings' && state.activeLeague === league) {
+            renderLeagueHubPanels();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function fetchLeagueFixturesHub(league) {
+      if (LIVE_LEAGUE_FX_CACHE[league]) return;
+      try {
+        const r = await fetch(`/api/sports?type=fixtures&league=${league}&mode=next`);
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j.configured && Array.isArray(j.fixtures)) {
+          LIVE_LEAGUE_FX_CACHE[league] = j.fixtures;
+          if (state.activeTab === 'standings' && state.activeLeague === league) {
+            renderLeagueHubPanels();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function renderPlayerStatRows(items, metricLabel, emptyMsg) {
+      if (!items || items.length === 0) {
+        return `<div class="py-6 text-center text-xs text-slate-400">${emptyMsg}</div>`;
+      }
+      return items.map(p => `
+        <div class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 border ${p.highlight ? 'bg-mansory/15 border-mansory/50' : 'bg-obsidian/80 border-white/10'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-num font-bold text-sm w-6 text-center ${p.rank <= 3 ? 'text-mansory' : 'text-slate-400'}">${p.rank}</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${p.name}</div>
+              <div class="text-[11px] text-slate-400 truncate">${p.team}${p.played ? ` &bull; ${p.played} משחקים` : ''}</div>
+            </div>
+          </div>
+          <div class="text-left shrink-0 bg-obsidian border border-mansory/35 rounded-lg px-3 py-1">
+            <div class="font-num font-bold text-lg text-mansory leading-none">${metricLabel === 'שערים' ? p.goals : p.assists}</div>
+            <div class="text-[9px] text-slate-400 text-center">${metricLabel}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLeagueHubPanels() {
+      const lg = state.activeLeague;
+      const names = { ligat: 'ליגת העל', laliga: 'לה ליגה', ucl: 'ליגת האלופות' };
+      const titleName = names[lg] || 'לה ליגה';
+
+      // Toggle panel visibility
+      ['table', 'scorers', 'assists', 'fixtures'].forEach(k => {
+        const panel = document.getElementById(`hub-panel-${k}`);
+        if (panel) panel.classList.toggle('hidden', state.hubTab !== k);
+      });
+      document.querySelectorAll('.hub-tab-btn').forEach(btn => {
+        const active = btn.dataset.hubTab === state.hubTab;
+        btn.className = `hub-tab-btn px-4 py-2 text-xs sm:text-sm font-bold rounded-lg border transition ${active ? 'bg-mansory text-obsidian border-mansory glow-cyan' : 'bg-[#0b1016] text-slate-300 border-white/10 hover:border-mansory/50 hover:text-white'}`;
+      });
+
+      // Scorers
+      const st = LIVE_STATS_CACHE[lg];
+      const scorers = (st && st.scorers && st.scorers.length > 0) ? st.scorers : (FALLBACK_SCORERS[lg] || []);
+      const sTitle = document.getElementById('scorers-title');
+      if (sTitle) sTitle.textContent = `מלך השערים — ${titleName}`;
+      const sList = document.getElementById('scorers-list');
+      if (sList) sList.innerHTML = renderPlayerStatRows(scorers, 'שערים', 'טוען נתוני מלך השערים מהשרת...');
+
+      // Assists
+      const assists = (st && st.assists) ? st.assists : [];
+      const aTitle = document.getElementById('assists-title');
+      if (aTitle) aTitle.textContent = `מלך הבישולים — ${titleName}`;
+      const aList = document.getElementById('assists-list');
+      if (aList) aList.innerHTML = renderPlayerStatRows(assists, 'בישולים', 'טוען נתוני מלך הבישולים מהשרת...');
+
+      // League Fixtures
+      const fTitle = document.getElementById('hub-fixtures-title');
+      if (fTitle) fTitle.textContent = `לוח משחקים קרוב — ${titleName}`;
+      const fxList = LIVE_LEAGUE_FX_CACHE[lg] || UPCOMING_FIXTURES.filter(f => (lg === 'laliga' && f.team === 'rm' && f.compType === 'ליגה') || (lg === 'ligat' && f.team === 'mn' && f.compType === 'ליגה') || (lg === 'ucl' && f.compType === 'אלופות'));
+      const fEl = document.getElementById('hub-fixtures-list');
+      if (fEl) {
+        if (!fxList || fxList.length === 0) {
+          fEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">טוען משחקים קרובים מהשרת...</div>`;
+        } else {
+          fEl.innerHTML = fxList.map(f => `
+            <div onclick="openMatchCenter('${f.id}')" class="cursor-pointer bg-obsidian/80 border ${f.isFavorite ? 'border-mansory/50' : 'border-white/10'} hover:border-mansory rounded-xl p-3.5 flex items-center justify-between gap-3 transition">
+              <div class="min-w-0">
+                <div class="text-[11px] text-mansory font-semibold">${f.date} &bull; ${f.time} ${f.round ? `| ${f.round}` : ''}</div>
+                <div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${f.home} <span class="text-slate-500 font-num mx-1">VS</span> ${f.away}</div>
+                <div class="text-[10px] text-slate-400 truncate">${f.venue || ''}</div>
+              </div>
+              <span class="shrink-0 text-xs font-bold text-mansory">&larr;</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (state.hubTab === 'scorers' || state.hubTab === 'assists') fetchLiveLeagueStats(lg);
+      if (state.hubTab === 'fixtures') fetchLeagueFixturesHub(lg);
+    }
+
     // =========================================================================
     // EVENT BINDINGS & INIT
     // =========================================================================
@@ -1730,6 +1890,12 @@
     });
 
     document.getElementById('back-btn').addEventListener('click', goBack);
+    document.querySelectorAll('.hub-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.hubTab = btn.dataset.hubTab;
+        renderLeagueHubPanels();
+      });
+    });
 
     document.querySelectorAll('.team-scope-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1772,7 +1938,10 @@
           b.className = `league-toggle-btn px-4 py-1.5 text-xs font-bold rounded-md transition ${active ? 'bg-mansory text-obsidian' : 'text-slate-300 hover:text-white'}`;
         });
         renderStandings();
+        renderLeagueHubPanels();
         fetchLiveStandings(state.activeLeague);
+        fetchLiveLeagueStats(state.activeLeague);
+        fetchLeagueFixturesHub(state.activeLeague);
       });
     });
 

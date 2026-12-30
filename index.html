@@ -219,6 +219,10 @@
           <span class="font-bold text-slate-200">🔊 צליל + רטט</span>
           <input type="checkbox" id="pref-sound" class="w-4 h-4 accent-[#00d4ff]" checked />
         </label>
+        <label class="flex items-center justify-between bg-mansory/10 border border-mansory/35 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <span class="font-bold text-mansory">⭐ התראות גם לכל 3 הליגות</span>
+          <input type="checkbox" id="pref-all-leagues" class="w-4 h-4 accent-[#00d4ff]" />
+        </label>
       </div>
       <button id="enable-browser-notif-btn" class="w-full py-2.5 rounded-xl bg-mansory text-obsidian font-extrabold text-xs hover:bg-mansoryGlow transition glow-cyan">
         הפעל התראות מערכת בטלפון / דפדפן
@@ -256,16 +260,18 @@
             <span class="font-num font-bold text-lg sm:text-xl tracking-widest text-white uppercase">MANSORY</span>
             <span class="text-[10px] sm:text-xs font-num tracking-[0.2em] text-mansory bg-mansory/10 border border-mansory/35 px-2 py-0.5 cut-pill">MATCHDAY</span>
           </div>
-          <p class="text-[11px] text-slate-400 leading-tight">ריאל מדריד &bull; מכבי נתניה &bull; <span id="header-updated">עדכון: 30.12.2026 | 20:06 שעון ישראל</span></p>
+          <p class="text-[11px] text-slate-400 leading-tight">ליגת העל &bull; לה ליגה &bull; ליגת האלופות &bull; <span id="header-updated">עדכון חי פעיל</span></p>
         </div>
       </div>
 
       <!-- Global Team Filter + Sync -->
       <div class="flex items-center gap-2 flex-wrap">
-        <div class="inline-flex items-center bg-[#0b1016] border border-white/10 p-1 rounded-lg" role="group" aria-label="סינון קבוצה">
-          <button data-scope="all" class="team-scope-btn active text-xs px-3 py-1.5 rounded-md transition">הכל</button>
-          <button data-scope="rm" class="team-scope-btn text-xs px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">ריאל מדריד</button>
-          <button data-scope="mn" class="team-scope-btn text-xs px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">מכבי נתניה</button>
+        <div class="inline-flex items-center bg-[#0b1016] border border-white/10 p-1 rounded-lg overflow-x-auto max-w-full" role="group" aria-label="סינון ליגה">
+          <button data-scope="all" class="team-scope-btn active shrink-0 text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-md transition">הכל</button>
+          <button data-scope="fav" class="team-scope-btn shrink-0 text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">ריאל &amp; נתניה</button>
+          <button data-scope="ligat" class="team-scope-btn shrink-0 text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">ליגת העל</button>
+          <button data-scope="laliga" class="team-scope-btn shrink-0 text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">לה ליגה</button>
+          <button data-scope="ucl" class="team-scope-btn shrink-0 text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">האלופות</button>
         </div>
         <button id="alerts-btn" title="הגדרות התראות חיות" class="relative inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-[#0e1721] border border-mansory/35 text-mansory hover:bg-mansory/15 transition">
           <i data-lucide="bell" class="w-3.5 h-3.5"></i>
@@ -330,7 +336,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button onclick="openMatchCenter('live-mn-1')" class="inline-flex items-center gap-2 px-3 py-1 bg-red-500/20 border border-red-500/60 rounded-full text-red-200 text-xs font-bold backdrop-blur-md hover:bg-red-500/35 transition cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
-            <span id="hero-live-badge-text">טוען מצב משחק...</span>
+            <span id="hero-live-badge-text" dir="rtl" class="whitespace-nowrap">טוען מצב משחקים...</span>
           </button>
           <span class="text-xs font-num tracking-widest uppercase text-mansory bg-black/55 border border-mansory/40 px-3 py-1 rounded-full backdrop-blur-md">
             CARBON &amp; CYAN EDITION 2026/27
@@ -340,10 +346,10 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight text-glow">
-              הפיד הבלעדי של <span class="text-mansory">ריאל מדריד</span> <span class="text-white">ו</span><span class="text-mansory">מכבי נתניה</span>
+              ליגת העל, <span class="text-mansory">לה ליגה</span> ו<span class="text-mansory">ליגת האלופות</span>
             </h1>
             <p class="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-2xl">
-              חדשות מסוננות מאתרי ספורט מובילים בעולם ובישראל, לוח משחקים מדויק בשעון ישראל, טבלאות ליגה מעודכנות והרכבים טקטיים על המגרש.
+              תוצאות חיות, התראות לגולים וכרטיסים, טבלאות עדכניות, לוח משחקים מלא וחדשות — עם מיקוד מיוחד בריאל מדריד ומכבי נתניה.
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -472,9 +478,10 @@
           </h2>
           <p class="text-xs text-slate-400 mt-0.5">המיקום של ריאל מדריד ומכבי נתניה מסומן בצבע תכלת מנסורי</p>
         </div>
-        <div class="inline-flex bg-obsidian p-1 rounded-lg border border-white/10">
-          <button data-league="laliga" class="league-toggle-btn px-4 py-1.5 text-xs font-bold rounded-md bg-mansory text-obsidian transition">לה ליגה (ספרד)</button>
-          <button data-league="ligat" class="league-toggle-btn px-4 py-1.5 text-xs font-bold rounded-md text-slate-300 hover:text-white transition">ליגת העל (ישראל)</button>
+        <div class="inline-flex flex-wrap bg-obsidian p-1 rounded-lg border border-white/10 gap-1">
+          <button data-league="ligat" class="league-toggle-btn px-3 sm:px-4 py-1.5 text-xs font-bold rounded-md text-slate-300 hover:text-white transition">ליגת העל</button>
+          <button data-league="laliga" class="league-toggle-btn px-3 sm:px-4 py-1.5 text-xs font-bold rounded-md bg-mansory text-obsidian transition">לה ליגה</button>
+          <button data-league="ucl" class="league-toggle-btn px-3 sm:px-4 py-1.5 text-xs font-bold rounded-md text-slate-300 hover:text-white transition">ליגת האלופות</button>
         </div>
       </div>
 
@@ -811,6 +818,11 @@
       { pos: 14, name: 'עירוני טבריה', mp: 16, w: 4, d: 6, l: 6, gf: 17, ga: 23, gd: -6, pts: 9 }
     ];
 
+    const UCL_TABLE = [];
+    const LIVE_STANDINGS_CACHE = { ligat: null, laliga: null, ucl: null };
+    let LIVE_MATCHES = [LIVE_MATCH];
+    let LIVE_FIXTURES_CACHE = { upcoming: null, results: null };
+
     const LINEUPS = {
       rm: {
         title: 'ריאל מדריד נגד חטאפה (משוער)',
@@ -1006,51 +1018,49 @@
     // RENDER: OVERVIEW
     // =========================================================================
     function renderOverview() {
-      // Live Card
+      // Live Cards (All live matches across Israeli Premier League, La Liga & Champions League)
       const liveContainer = document.getElementById('live-card-container');
-      if (state.teamScope === 'rm') {
-        liveContainer.innerHTML = '';
-      } else {
+      const scopeLive = LIVE_MATCHES.filter(m => {
+        if (state.teamScope === 'all') return true;
+        if (state.teamScope === 'fav') return m.isFavorite || m.team === 'rm' || m.team === 'mn';
+        return m.leagueKey === state.teamScope || (!m.leagueKey && m.team === 'mn' && state.teamScope === 'ligat');
+      });
+
+      if (scopeLive.length === 0) {
         liveContainer.innerHTML = `
-          <div onclick="openMatchCenter('live-mn-1')" class="mansory-card rounded-2xl p-4 sm:p-5 border-mansory/50 glow-cyan cursor-pointer group">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/50">
-                  <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
-                  LIVE • דקה ${LIVE_MATCH.minute}
-                </span>
-                <span class="text-xs text-slate-300 font-semibold">${LIVE_MATCH.competition}</span>
-              </div>
-              <span class="text-xs text-slate-400">${LIVE_MATCH.venue}</span>
-            </div>
-            <div class="grid grid-cols-3 items-center text-center gap-2 py-2">
-              <div>
-                <div class="text-base sm:text-xl font-extrabold text-white">${LIVE_MATCH.home}</div>
-                <div class="text-[11px] text-slate-400">בית</div>
-              </div>
-              <div class="flex flex-col items-center">
-                <div class="font-num text-3xl sm:text-5xl font-bold text-mansory text-glow tracking-wider">${LIVE_MATCH.homeScore} : ${LIVE_MATCH.awayScore}</div>
-                <span class="text-[10px] text-slate-400 mt-0.5">${LIVE_MATCH.kickoff}</span>
-              </div>
-              <div>
-                <div class="text-base sm:text-xl font-extrabold text-mansory">${LIVE_MATCH.away}</div>
-                <div class="text-[11px] text-slate-400">חוץ</div>
-              </div>
-            </div>
-            <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-400">עדכון חי אחרון: ${LIVE_MATCH.updatedAt || "20:06"} שעון ישראל &bull; לחץ לפתיחת מרכז המשחק</span>
-              <div class="flex items-center gap-3">
-                <button onclick="event.stopPropagation(); openMatchCenter('live-mn-1')" class="text-xs font-extrabold px-3 py-1 rounded bg-red-500/20 border border-red-500/50 text-red-200 hover:bg-red-500/35 transition">
-                  מרכז המשחק החי
-                </button>
-                <button onclick="event.stopPropagation(); openLineupForTeam('mn')" class="text-xs font-bold text-mansory hover:text-mansoryGlow flex items-center gap-1">
-                  <span>הרכב</span>
-                  <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
+          <div class="mansory-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 border-white/10">
+            <div class="text-xs sm:text-sm text-slate-300 font-semibold">אין משחקים חיים כרגע בליגה שנבחרה. המשחקים הקרובים מוצגים למטה.</div>
+            <button onclick="switchTab('fixtures')" class="shrink-0 text-xs font-bold text-mansory hover:text-mansoryGlow">ללוח המשחקים &larr;</button>
           </div>
         `;
+      } else {
+        liveContainer.innerHTML = `<div class="grid grid-cols-1 ${scopeLive.length > 1 ? 'lg:grid-cols-2' : ''} gap-4">` +
+          scopeLive.map(m => `
+            <div onclick="openMatchCenter('${m.id}')" class="mansory-card rounded-2xl p-4 sm:p-5 ${m.isFavorite ? 'border-mansory/55 glow-cyan' : 'border-white/15'} cursor-pointer">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/50 whitespace-nowrap" dir="rtl">
+                    <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+                    <span>חי • דקה ${m.minute}</span>
+                  </span>
+                  <span class="text-xs text-slate-300 font-semibold">${m.comp || m.competition || ''}</span>
+                </div>
+                <span class="text-[11px] text-slate-400">${m.venue || ''}</span>
+              </div>
+              <div class="grid grid-cols-3 items-center text-center gap-2 py-2">
+                <div class="text-sm sm:text-lg font-extrabold text-white leading-tight">${m.home}</div>
+                <div class="flex flex-col items-center">
+                  <div class="font-num text-3xl sm:text-4xl font-bold text-mansory text-glow tracking-wider">${m.homeScore} : ${m.awayScore}</div>
+                  <span class="text-[10px] text-slate-400 mt-0.5">${m.period || ''}</span>
+                </div>
+                <div class="text-sm sm:text-lg font-extrabold ${m.isFavorite ? 'text-mansory' : 'text-white'} leading-tight">${m.away}</div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-400">עדכון: ${m.updatedAt || LIVE_MATCH.updatedAt || 'חי'}</span>
+                <span class="font-bold text-mansory">פתח מרכז משחק &larr;</span>
+              </div>
+            </div>
+          `).join('') + `</div>`;
       }
 
       // Next Match Cards
@@ -1178,10 +1188,13 @@
     // RENDER: FIXTURES & RESULTS
     // =========================================================================
     function renderFixtures() {
-      const source = state.fixtureMode === 'upcoming' ? UPCOMING_FIXTURES : RECENT_RESULTS;
+      const liveSrc = LIVE_FIXTURES_CACHE[state.fixtureMode];
+      const fallbackSrc = state.fixtureMode === 'upcoming' ? UPCOMING_FIXTURES : RECENT_RESULTS;
+      const source = (Array.isArray(liveSrc) && liveSrc.length > 0) ? liveSrc : fallbackSrc;
       const filtered = source.filter(f => {
-        if (state.teamScope !== 'all' && f.team !== state.teamScope) return false;
-        if (state.fixtureComp !== 'all' && f.compType !== state.fixtureComp) return false;
+        if (state.teamScope === 'fav' && !(f.isFavorite || f.team === 'rm' || f.team === 'mn')) return false;
+        if ((state.teamScope === 'ligat' || state.teamScope === 'laliga' || state.teamScope === 'ucl') && f.leagueKey && f.leagueKey !== state.teamScope) return false;
+        if (state.fixtureComp !== 'all' && f.compType && f.compType !== state.fixtureComp) return false;
         return true;
       });
 
@@ -1258,8 +1271,9 @@
     }
 
     function renderStandings() {
-      const isLaLiga = state.activeLeague === 'laliga';
-      const data = [...(isLaLiga ? LALIGA_TABLE : LIGAT_TABLE)];
+      const lg = state.activeLeague;
+      const fallback = lg === 'laliga' ? LALIGA_TABLE : lg === 'ligat' ? LIGAT_TABLE : UCL_TABLE;
+      const data = [...(LIVE_STANDINGS_CACHE[lg] || fallback)];
 
       data.sort((a, b) => {
         const diff = b[state.sortKey] - a[state.sortKey];
@@ -1267,13 +1281,23 @@
         return a.pos - b.pos;
       });
 
-      document.getElementById('table-title').textContent = isLaLiga
-        ? 'לה ליגה — ספרד (עונת 2026/27)'
-        : 'ליגת העל — ישראל (עונת 2026/27)';
+      const titles = {
+        laliga: 'לה ליגה — ספרד (2026/27)',
+        ligat: 'ליגת העל — ישראל (2026/27)',
+        ucl: 'ליגת האלופות — UEFA (2026/27)'
+      };
+      document.getElementById('table-title').textContent = titles[lg] || titles.laliga;
 
-      document.getElementById('table-highlight-badge').textContent = isLaLiga
-        ? 'ריאל מדריד: מקום 2 | 43 נק׳'
-        : 'מכבי נתניה: מקום 6 | 26 נק׳';
+      const favRow = data.find(r => r.highlight);
+      document.getElementById('table-highlight-badge').textContent = favRow
+        ? `${favRow.name}: מקום ${favRow.pos} | ${favRow.pts} נק׳`
+        : (LIVE_STANDINGS_CACHE[lg] ? 'טבלה חיה' : 'לחץ לטעינה חיה מהשרת');
+
+      if (data.length === 0) {
+        document.getElementById('standings-tbody').innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs">טוען טבלה חיה מהשרת...</td></tr>`;
+        fetchLiveStandings(lg);
+        return;
+      }
 
       document.getElementById('standings-tbody').innerHTML = data.map(row => {
         const rowClass = row.highlight
@@ -1389,7 +1413,11 @@
     // MATCH CENTER (Dedicated View + Enhanced LIVE Mode)
     // =========================================================================
     function findMatchById(id) {
+      const liveFound = LIVE_MATCHES.find(m => m.id === id);
+      if (liveFound) return liveFound;
       if (id === 'live-mn-1') return LIVE_MATCH;
+      const liveFx = (LIVE_FIXTURES_CACHE.upcoming || []).concat(LIVE_FIXTURES_CACHE.results || []).find(f => f.id === id);
+      if (liveFx) return liveFx;
       const up = UPCOMING_FIXTURES.find(f => f.id === id);
       if (up) return { ...up, isUpcoming: true };
       const res = RECENT_RESULTS.find(r => r.id === id);
@@ -1707,12 +1735,10 @@
       btn.addEventListener('click', () => {
         state.teamScope = btn.dataset.scope;
         document.querySelectorAll('.team-scope-btn').forEach(b => b.classList.toggle('active', b === btn));
-        if (state.teamScope === 'rm') {
-          state.activeLeague = 'laliga';
-          state.lineupTeam = 'rm';
-        } else if (state.teamScope === 'mn') {
-          state.activeLeague = 'ligat';
-          state.lineupTeam = 'mn';
+        if (state.teamScope === 'laliga' || state.teamScope === 'ligat' || state.teamScope === 'ucl') {
+          state.activeLeague = state.teamScope;
+          fetchLiveStandings(state.teamScope);
+          fetchLiveFixtures(state.teamScope, state.fixtureMode);
         }
         renderActiveTab();
       });
@@ -1746,6 +1772,7 @@
           b.className = `league-toggle-btn px-4 py-1.5 text-xs font-bold rounded-md transition ${active ? 'bg-mansory text-obsidian' : 'text-slate-300 hover:text-white'}`;
         });
         renderStandings();
+        fetchLiveStandings(state.activeLeague);
       });
     });
 
@@ -1787,7 +1814,7 @@
 
     // Initial render
     const initBadge = document.getElementById('hero-live-badge-text');
-    if (initBadge) initBadge.textContent = `חי עכשיו • דקה ${LIVE_MATCH.minute} (לחץ לפרטים)`;
+    if (initBadge) initBadge.textContent = `בודק משחקים חיים ב-3 הליגות...`;
     renderActiveTab();
   </script>
   <script>
@@ -1799,7 +1826,7 @@
 
     function loadAlertPrefs() {
       try {
-        return JSON.parse(localStorage.getItem(ALERT_PREFS_KEY)) || { goal: true, yellow: true, red: true, penalty: true, sound: true };
+        return JSON.parse(localStorage.getItem(ALERT_PREFS_KEY)) || { goal: true, yellow: true, red: true, penalty: true, sound: true, allLeagues: false };
       } catch (e) {
         return { goal: true, yellow: true, red: true, penalty: true, sound: true };
       }
@@ -1895,7 +1922,7 @@
 
     function initAlertsUI() {
       const prefs = loadAlertPrefs();
-      const map = [['pref-goal', 'goal'], ['pref-yellow', 'yellow'], ['pref-red', 'red'], ['pref-penalty', 'penalty'], ['pref-sound', 'sound']];
+      const map = [['pref-goal', 'goal'], ['pref-yellow', 'yellow'], ['pref-red', 'red'], ['pref-penalty', 'penalty'], ['pref-sound', 'sound'], ['pref-all-leagues', 'allLeagues']];
       map.forEach(([id, key]) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1935,6 +1962,36 @@
         navigator.serviceWorker.register('/service-worker.js').catch(() => {});
       });
     }
+    async function fetchLiveStandings(league) {
+      if (LIVE_STANDINGS_CACHE[league]) return;
+      try {
+        const r = await fetch(`/api/sports?type=standings&league=${league}`);
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j.configured && Array.isArray(j.table) && j.table.length > 0) {
+          LIVE_STANDINGS_CACHE[league] = j.table;
+          if (state.activeTab === 'standings' && state.activeLeague === league) {
+            renderStandings();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function fetchLiveFixtures(league, mode) {
+      try {
+        const r = await fetch(`/api/sports?type=fixtures&league=${league || 'all'}&mode=${mode || 'upcoming'}`);
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j.configured && Array.isArray(j.fixtures) && j.fixtures.length > 0) {
+          LIVE_FIXTURES_CACHE[mode || 'upcoming'] = j.fixtures;
+          if (state.activeTab === 'fixtures') {
+            renderFixtures();
+            lucide.createIcons();
+          }
+        }
+      } catch (e) {}
+    }
+
     async function syncLiveFromServer(manual = false) {
       try {
         const [newsRes, sportsRes] = await Promise.allSettled([
@@ -1952,37 +2009,45 @@
             if (hUpd) hUpd.textContent = 'עדכון חי: ' + sportsRes.value.updatedAt + ' שעון ישראל';
             LIVE_MATCH.updatedAt = sportsRes.value.updatedAt;
           }
-          if (sportsRes.value.liveMatch) {
-            const lm = sportsRes.value.liveMatch;
-            const prevHome = LIVE_MATCH.homeScore;
-            const prevAway = LIVE_MATCH.awayScore;
-            const sameMatch = LIVE_MATCH.id === lm.id;
-            Object.assign(LIVE_MATCH, lm);
+          const allLive = Array.isArray(sportsRes.value.liveMatches)
+            ? sportsRes.value.liveMatches
+            : (sportsRes.value.liveMatch ? [sportsRes.value.liveMatch] : []);
 
-            // Detect new events (Goals / Yellow / Red / Penalty)
-            const seen = getSeenEvents();
-            if (Array.isArray(lm.events)) {
-              lm.events.forEach(ev => {
-                if (!seen.has(ev.id)) {
-                  markEventSeen(ev.id);
-                  if (window.__hasInitialLiveLoad) {
-                    triggerLiveAlert({ ...ev, matchScore: `${lm.homeScore} : ${lm.awayScore}` });
-                  }
-                }
-              });
-            } else if (sameMatch && window.__hasInitialLiveLoad && (lm.homeScore > prevHome || lm.awayScore > prevAway)) {
-              const scorerTeam = lm.homeScore > prevHome ? lm.home : lm.away;
-              triggerLiveAlert({ kind: 'goal', minute: lm.minute, player: 'גול חדש!', team: scorerTeam, matchScore: `${lm.homeScore} : ${lm.awayScore}` });
-            }
-            window.__hasInitialLiveLoad = true;
+          if (allLive.length > 0) {
+            LIVE_MATCHES = allLive.map(m => ({ ...m, updatedAt: sportsRes.value.updatedAt || '' }));
+            Object.assign(LIVE_MATCH, LIVE_MATCHES[0]);
+            const top = LIVE_MATCHES[0];
             const badge = document.getElementById('hero-live-badge-text');
-            if (badge) badge.textContent = `חי עכשיו • ${LIVE_MATCH.home} ${LIVE_MATCH.homeScore}:${LIVE_MATCH.awayScore} ${LIVE_MATCH.away} (דקה ${LIVE_MATCH.minute})`;
+            if (badge) {
+              badge.textContent = allLive.length > 1
+                ? `${allLive.length} משחקים חיים • ${top.home} ${top.homeScore}:${top.awayScore} ${top.away}`
+                : `חי • ${top.home} ${top.homeScore}:${top.awayScore} ${top.away} • ${top.minute}`;
+            }
+
+            // Detect new events across all live matches (respecting allLeagues preference)
+            const seen = getSeenEvents();
+            const prefs = loadAlertPrefs();
+            allLive.forEach(lm => {
+              const shouldAlert = prefs.allLeagues || lm.isFavorite;
+              if (Array.isArray(lm.events)) {
+                lm.events.forEach(ev => {
+                  if (!seen.has(ev.id)) {
+                    markEventSeen(ev.id);
+                    if (window.__hasInitialLiveLoad && shouldAlert) {
+                      triggerLiveAlert({ ...ev, matchScore: `${lm.homeScore} : ${lm.awayScore}` });
+                    }
+                  }
+                });
+              }
+            });
             updated = true;
           } else if (sportsRes.value.configured) {
+            LIVE_MATCHES = [];
             const badge = document.getElementById('hero-live-badge-text');
-            if (badge) badge.textContent = 'אין משחק חי כרגע • צפה בלוח המשחקים';
+            if (badge) badge.textContent = 'אין משחקים חיים כעת • צפה בלוח המשחקים';
             updated = true;
           }
+          window.__hasInitialLiveLoad = true;
         }
         if (updated) {
           renderActiveTab();
